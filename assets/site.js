@@ -25,25 +25,42 @@
     reveals.forEach(function (el) { el.classList.add('in'); });
   }
 
-  // Contact form -> mailto (no backend needed)
+  // Contact form -> /api/contacto (Resend). Si falla, ofrece el mail directo.
   var form = document.getElementById('contact-form');
   if (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var nombre = (form.nombre.value || '').trim();
-      var email = (form.email.value || '').trim();
-      var tipo = form.tipo ? form.tipo.value : '';
-      var mensaje = (form.mensaje.value || '').trim();
-      var asunto = encodeURIComponent('Consulta web' + (tipo ? ' · ' + tipo : '') + (nombre ? ' · ' + nombre : ''));
-      var cuerpo = encodeURIComponent(
-        'Nombre: ' + nombre + '\n' +
-        'Email: ' + email + '\n' +
-        (tipo ? 'Soy: ' + tipo + '\n' : '') +
-        '\n' + mensaje
-      );
-      window.location.href = 'mailto:fmagestionhumana@gmail.com?subject=' + asunto + '&body=' + cuerpo;
       var note = document.getElementById('form-note');
-      if (note) note.classList.remove('hidden');
+      var btn = form.querySelector('button[type="submit"]');
+      var data = {
+        nombre: (form.nombre.value || '').trim(),
+        email: (form.email.value || '').trim(),
+        tipo: form.tipo ? form.tipo.value : '',
+        mensaje: (form.mensaje.value || '').trim(),
+        empresa_web: form.empresa_web ? form.empresa_web.value : ''
+      };
+      var show = function (msg, ok) {
+        if (!note) return;
+        note.textContent = msg;
+        note.style.color = ok ? '' : '#c0392b';
+        note.classList.remove('hidden');
+      };
+      if (!data.nombre || !data.email || !data.mensaje) { show('Completá tu nombre, email y mensaje.', false); return; }
+      if (btn) btn.disabled = true;
+      fetch('/api/contacto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j.ok, j: j }; }); })
+        .then(function (r) {
+          if (r.ok) {
+            form.reset();
+            show('¡Listo! Recibimos tu consulta y te respondemos dentro de las 48 hs hábiles.', true);
+            if (window.fbq) window.fbq('track', 'Contact');
+            if (window.va) window.va('event', { name: 'contacto_enviado' });
+          } else {
+            show((r.j && r.j.error) || 'No pudimos enviar tu consulta. Escribinos a fmagestionhumana@gmail.com.', false);
+          }
+        })
+        .catch(function () { show('No pudimos enviar tu consulta. Escribinos a fmagestionhumana@gmail.com.', false); })
+        .finally(function () { if (btn) btn.disabled = false; });
     });
   }
 })();

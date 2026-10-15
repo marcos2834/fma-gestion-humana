@@ -6,7 +6,14 @@
   <title>Contacto · FMA Gestión Humana</title>
   <meta name="description" content="Contactá a FMA Gestión Humana. Escribinos por email o LinkedIn para consultas sobre nuestras herramientas o soluciones de RRHH para tu empresa.">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="canonical" href="https://fmagestionhumana.com.ar/contacto">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.fmagestionhumana.com.ar/contacto">
+  <meta property="og:title" content="Contacto · FMA Gestión Humana">
+  <meta property="og:description" content="Contactá a FMA Gestión Humana. Escribinos por email o LinkedIn para consultas sobre nuestras herramientas o soluciones de RRHH para tu empresa.">
+  <meta property="og:image" content="https://www.fmagestionhumana.com.ar/assets/og-home.png">
+  <meta property="og:locale" content="es_AR">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://www.fmagestionhumana.com.ar/contacto">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -24,6 +31,8 @@
   <noscript><img height="1" width="1" style="display:none"
     src="https://www.facebook.com/tr?id=2042485633142676&ev=PageView&noscript=1"/></noscript>
   <!-- End Meta Pixel -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
   <div class="bg-orbs"><div class="bg-dots"></div><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
@@ -89,13 +98,14 @@
               <option value="otro">Otro</option>
             </select>
           </div>
+          <div style="position:absolute;left:-9999px" aria-hidden="true"><input type="text" name="empresa_web" tabindex="-1" autocomplete="off"></div>
           <div class="form-row">
             <label for="mensaje">Mensaje</label>
             <textarea id="mensaje" name="mensaje" placeholder="Contanos en qué te podemos ayudar..." required></textarea>
           </div>
           <button type="submit" class="btn btn-primary">Enviar consulta
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg></button>
-          <p id="form-note" class="hidden" style="color:var(--green-light);font-size:13.5px;margin-top:14px;text-align:center">Se abrió tu cliente de email con la consulta lista para enviar. Si no se abrió, escribinos a fmagestionhumana@gmail.com.</p>
+          <p id="form-note" class="hidden" role="status" style="color:var(--green-light);font-size:13.5px;margin-top:14px;text-align:center"></p>
         </form>
       </div>
     </section>

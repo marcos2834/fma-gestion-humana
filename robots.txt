@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /informe/
+
+Sitemap: https://www.fmagestionhumana.com.ar/sitemap.xml

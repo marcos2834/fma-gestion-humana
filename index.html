@@ -6,11 +6,17 @@
   <title>FMA Gestión Humana · Tecnología e IA aplicada a las personas</title>
   <meta name="description" content="FMA Gestión Humana ayuda a las personas a encontrar trabajo y da herramientas con IA a profesionales de RRHH y empresas para gestionar mejor a sus equipos.">
   <meta property="og:title" content="FMA Gestión Humana">
-  <meta property="og:description" content="Herramientas con inteligencia artificial para potenciar tu búsqueda laboral y la gestión de personas.">
+  <meta property="og:description" content="Analizá tu CV gratis con IA y criterio de RRHH argentino. Resultado en 30 segundos, sin registro.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://fmagestionhumana.com.ar/">
+  <meta property="og:url" content="https://www.fmagestionhumana.com.ar/">
+  <meta property="og:image" content="https://www.fmagestionhumana.com.ar/assets/og-home.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="es_AR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://www.fmagestionhumana.com.ar/assets/og-home.png">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="canonical" href="https://fmagestionhumana.com.ar/">
+  <link rel="canonical" href="https://www.fmagestionhumana.com.ar/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -515,6 +521,13 @@
       .brand-sub{display:none}
       .wa-float{bottom:18px;right:18px;width:52px;height:52px}
     }
+      /* Precios */
+    .price-grid { align-items: stretch; }
+    .price-card { display: flex; flex-direction: column; }
+    .price-card .btn { margin-top: auto; justify-content: center; }
+    .price { color: var(--color-primary); font-size: 34px; font-weight: 800; margin: 14px 0 6px; line-height: 1.1; }
+    .price small { font-size: 13px; font-weight: 500; color: var(--color-text-muted); }
+    .price-featured { border: 2px solid var(--color-accent) !important; box-shadow: var(--shadow-lift); }
   </style>
   <!-- Meta Pixel · FMA Datos -->
   <script>
@@ -529,6 +542,8 @@
   <noscript><img height="1" width="1" style="display:none"
     src="https://www.facebook.com/tr?id=2042485633142676&ev=PageView&noscript=1"/></noscript>
   <!-- End Meta Pixel -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 
@@ -561,8 +576,8 @@
     <header class="hero">
       <div class="hero-inner">
         <span class="eyebrow"><span class="eyebrow-dot"></span>Consultora de RRHH · Inteligencia artificial aplicada</span>
-        <h1>Potenciamos a las <em>personas</em><br>y a quienes las gestionan</h1>
-        <p class="sub">Construimos herramientas con inteligencia artificial para que las personas encuentren mejores oportunidades laborales y para que RRHH y empresas gestionen su talento con más claridad.</p>
+        <h1>¿Mandás CVs y no te llaman?<br><em>Descubrí por qué</em> en 30 segundos</h1>
+        <p class="sub">Subí tu CV y recibí un diagnóstico con puntaje, errores y palabras clave para el mercado laboral argentino. Gratis y sin registro. Hecho por una consultora de RRHH, no por un bot genérico.</p>
         <div class="hero-cta">
           <a href="/analizador-cv" class="btn btn-primary">Analizá tu CV gratis
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg></a>
@@ -665,34 +680,51 @@
     </section>
 
     <!-- ============================================================
-         PRÓXIMOS LANZAMIENTOS — NUEVA
-         Justificación: comunicar roadmap genera percepción de empresa
-         viva y en crecimiento, e invita a RRHH a dejar su contacto
-         antes del lanzamiento (captura temprana de leads B2B).
+         PRECIOS · oferta visible (gratis + pagos únicos)
          ============================================================ -->
-    <section class="section-sm">
+    <section class="section-sm" id="precios">
       <div class="container">
-        <div class="launch-band reveal">
-          <div>
-            <span class="launch-tag">Próximamente</span>
-            <h3>Lo que estamos construyendo para RRHH</h3>
-            <p>Estamos desarrollando la próxima generación de herramientas para equipos de gestión humana. Escribinos y sé de los primeros en probarlas.</p>
-            <div style="margin-top:24px">
-              <a href="/contacto" class="btn btn-primary">Quiero acceso anticipado
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg></a>
-            </div>
+        <div class="center reveal" style="margin-bottom:40px">
+          <span class="eyebrow"><span class="eyebrow-dot"></span>Precios claros</span>
+          <h2 class="section-title">Empezá gratis. <em>Pagá solo si querés más</em></h2>
+          <p class="section-lead">Sin suscripciones ni letra chica. Pago único en pesos con Mercado Pago.</p>
+        </div>
+        <div class="grid grid-3 price-grid">
+          <div class="card price-card reveal d1">
+            <span class="pill pill-personas">Gratis</span>
+            <div class="price">$0</div>
+            <h3>Diagnóstico de CV + test de perfil</h3>
+            <ul class="tool-feats">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Puntaje de tu CV y por sección</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Errores, fortalezas y palabras clave</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Tu perfil laboral (1 de 12)</li>
+            </ul>
+            <a href="/analizador-cv" class="btn btn-ghost">Analizar mi CV gratis</a>
           </div>
-          <div class="launch-list">
-            <div class="launch-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
-              <div><strong>Screening de candidatos con IA</strong><span>Preselección inteligente de postulantes en minutos.</span></div>
-            </div>
-            <div class="launch-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
-              <div><strong>Diagnóstico de equipos</strong><span>Mapa de perfiles y dinámicas de tu equipo con datos.</span></div>
-            </div>
+          <div class="card price-card price-featured reveal d2">
+            <span class="pill pill-personas">Más elegido</span>
+            <div class="price">$4.990 <small>pago único</small></div>
+            <h3>CV reescrito por IA</h3>
+            <ul class="tool-feats">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Tu CV completo reescrito y optimizado para ATS</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Adaptado al puesto al que aplicás</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Descarga en PDF y Word + copia por mail</li>
+            </ul>
+            <a href="/analizador-cv" class="btn btn-primary">Mejorar mi CV <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg></a>
+          </div>
+          <div class="card price-card reveal d3">
+            <span class="pill pill-personas">Para entrevistas</span>
+            <div class="price">$4.990 <small>pago único</small></div>
+            <h3>Informe completo de perfil</h3>
+            <ul class="tool-feats">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>8–10 páginas personalizadas</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Guía de entrevista con respuestas modelo</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Tu pitch de 60 segundos</li>
+            </ul>
+            <a href="/mi-perfil-laboral" class="btn btn-ghost">Hacer el test gratis</a>
           </div>
         </div>
+        <p class="center reveal" style="margin-top:26px;color:var(--color-text-muted);font-size:15px">¿Tenés una empresa o sos de RRHH? Hacemos diagnóstico de equipos y screening de candidatos. <a href="/contacto" style="color:var(--color-secondary);font-weight:700">Pedí una propuesta →</a></p>
       </div>
     </section>
 
@@ -708,7 +740,7 @@
             <p class="section-lead">Combinamos experiencia en gestión humana con modelos de IA para entregar diagnósticos que antes requerían horas de un especialista.</p>
             <!-- Stats: bloque destacado con números grandes en primary -->
             <div class="stats" style="margin-top:32px">
-              <div class="stat"><div class="stat-v"><span class="ac">2</span></div><div class="stat-l">Herramientas en línea</div></div>
+              <div class="stat"><div class="stat-v"><span class="ac">$0</span></div><div class="stat-l">Para empezar</div></div>
               <div class="stat"><div class="stat-v">12</div><div class="stat-l">Perfiles profesionales</div></div>
               <div class="stat"><div class="stat-v">&lt;1<span class="ac">min</span></div><div class="stat-l">Para tu diagnóstico</div></div>
             </div>
@@ -808,12 +840,12 @@
           <div class="faq-item">
             <button class="faq-q" aria-expanded="false">¿Las herramientas son realmente gratuitas?
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg></button>
-            <div class="faq-a"><p>Sí. El Analizador de CV y el test de Mi Perfil Laboral son gratuitos y podés usarlos las veces que quieras. El informe premium del perfil laboral, generado con IA y personalizado, es un servicio opcional pago.</p></div>
+            <div class="faq-a"><p>Sí. El diagnóstico del CV y el test de Mi Perfil Laboral son gratuitos y podés usarlos las veces que quieras. Hay dos servicios opcionales de pago único ($4.990 cada uno): la reescritura completa de tu CV con IA y el informe completo de tu perfil laboral. Si no los querés, no perdés nada del análisis gratis.</p></div>
           </div>
           <div class="faq-item">
             <button class="faq-q" aria-expanded="false">¿Qué pasa con mis datos y mi CV?
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg></button>
-            <div class="faq-a"><p>Tu información se usa únicamente para generar tu diagnóstico. No vendemos ni compartimos tus datos con terceros, y podés pedirnos su eliminación en cualquier momento escribiendo a nuestro correo de contacto.</p></div>
+            <div class="faq-a"><p>En el análisis gratis tu CV se procesa para generar el diagnóstico y no lo guardamos. Si comprás la reescritura, lo guardamos temporalmente solo para generar y enviarte tu nuevo CV. No vendemos ni compartimos tus datos, y podés pedir su eliminación escribiendo a <a href="mailto:fmagestionhumana@gmail.com" style="color:var(--color-secondary);font-weight:600">fmagestionhumana@gmail.com</a>.</p></div>
           </div>
           <div class="faq-item">
             <button class="faq-q" aria-expanded="false">¿Qué tan confiable es un diagnóstico hecho por IA?
@@ -828,50 +860,12 @@
           <div class="faq-item">
             <button class="faq-q" aria-expanded="false">Soy de RRHH, ¿qué tienen para mi equipo?
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg></button>
-            <div class="faq-a"><p>Estamos desarrollando herramientas de screening de candidatos y diagnóstico de equipos. Si te interesa probarlas antes del lanzamiento o conversar sobre una necesidad puntual de tu organización, escribinos desde la página de contacto.</p></div>
+            <div class="faq-a"><p>Hacemos diagnóstico de equipos con el test de perfil laboral (mapa de perfiles, fortalezas y complementariedades) y screening de CVs para tus búsquedas, con el criterio de una consultora de RRHH. Escribinos desde la página de contacto y te armamos una propuesta para tu empresa.</p></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============================================================
-         RECURSOS — NUEVA
-         Justificación: una sección de recursos posiciona a FMA como
-         referente (autoridad de marca) y da una segunda conversión
-         blanda a quien todavía no está listo para usar la herramienta.
-         ============================================================ -->
-    <section class="section section-alt">
-      <div class="container">
-        <div class="center reveal" style="margin-bottom:48px">
-          <span class="eyebrow"><span class="eyebrow-dot"></span>Recursos</span>
-          <h2 class="section-title">Ideas para <em>decidir mejor</em></h2>
-          <p class="section-lead">Guías breves y prácticas sobre búsqueda laboral y gestión de personas, escritas con el mismo enfoque de nuestras herramientas: claro y al punto.</p>
-        </div>
-        <div class="grid grid-3">
-          <div class="res-card reveal d1">
-            <span class="res-tag">Búsqueda laboral</span>
-            <h4>Los 5 errores de CV que más se repiten en Argentina</h4>
-            <p>Lo que vemos todos los días en los análisis: errores simples de corregir que alejan a los reclutadores.</p>
-            <a class="res-link" href="/analizador-cv">Analizá tu CV y comprobalo
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg></a>
-          </div>
-          <div class="res-card reveal d2">
-            <span class="res-tag">Autoconocimiento</span>
-            <h4>¿Qué es un arquetipo profesional y para qué sirve?</h4>
-            <p>Conocer tu forma de trabajar te ayuda a elegir mejor las búsquedas, prepararte para entrevistas y negociar tu rol.</p>
-            <a class="res-link" href="/mi-perfil-laboral">Descubrí tu arquetipo
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg></a>
-          </div>
-          <div class="res-card reveal d3">
-            <span class="res-tag">Para RRHH</span>
-            <h4>IA en selección: por dónde empezar sin riesgos</h4>
-            <p>Cómo incorporar inteligencia artificial al proceso de selección manteniendo el criterio humano en el centro.</p>
-            <a class="res-link" href="/contacto">Conversemos sobre tu caso
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg></a>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <!-- ============================================================
          CTA FINAL · contenido original
@@ -926,7 +920,7 @@
     <div class="footer-bottom">
       <div class="footer-bottom-inner">
         <span>© <span id="year">2026</span> FMA Gestión Humana · Consultora de RRHH</span>
-        <span class="locs">General Cabrera, Córdoba · Argentina</span>
+        <span class="locs">General Cabrera, Córdoba · Paraná, Entre Ríos · Argentina</span>
       </div>
     </div>
   </footer>
