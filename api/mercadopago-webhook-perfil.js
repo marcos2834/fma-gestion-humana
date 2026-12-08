@@ -9,16 +9,32 @@ import { renderReportHTML } from '../lib/render-report.js';
 import { sendReportEmail } from '../lib/email-sender.js';
 
 const mp = new MercadoPagoConfig({ accessToken: process.env.MP_ACCESS_TOKEN });
-export const config = { maxDuration: 60 };
+export const config = { maxDuration: 300 };
 
+// Log a la consola de Vercel. Antes se guardaba cada paso en un blob PÚBLICO con el mail
+// y nombre del cliente; ahora solo si se activa DEBUG_BLOB_LOGS=1.
 async function debugLog(label, data) {
+  try { console.log(`[webhook-perfil:${label}]`, JSON.stringify(data)?.slice(0, 600)); } catch (_) {}
+  if (process.env.DEBUG_BLOB_LOGS !== '1') return;
   try {
-    const ts = Date.now();
-    const key = `debug/webhook-${ts}-${label}.json`;
+    const key = `debug/webhook-${Date.now()}-${label}.json`;
     await put(key, JSON.stringify({ts: new Date().toISOString(), label, data}, null, 2), {
-      access: 'public', contentType: 'application/json', addRandomSuffix: false
+      access: 'public', contentType: 'application/json', addRandomSuffix: true
     });
   } catch (e) { /* no-op */ }
+}
+
+// Candado: Mercado Pago puede reenviar la notificación mientras el informe se está generando.
+// put() sin sobrescritura falla si el candado ya existe → un solo procesamiento por informe.
+async function acquireLock(reportId) {
+  try {
+    await put(`locks/informe-${String(reportId).replace(/[^0-9A-Za-z_-]/g, '')}.json`, JSON.stringify({ at: new Date().toISOString() }), {
+      access: 'public', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: false
+    });
+    return true;
+  } catch (e) {
+    return false;
+  }
 }
 
 export default async function handler(req, res) {
@@ -61,6 +77,11 @@ export default async function handler(req, res) {
       }
     } catch (_) {}
 
+    if (!(await acquireLock(meta.report_id))) {
+      await debugLog('locked', { report_id: meta.report_id });
+      return res.status(200).send('OK - already processing');
+    }
+
     const t0 = Date.now();
     await debugLog('processing-start', { email: meta.email, profile: meta.profile_key });
     
@@ -71,7 +92,7 @@ export default async function handler(req, res) {
     await debugLog('anthropic-done', { ms: Date.now() - t0 });
 
     const html = renderReportHTML({ meta, profile, scores, content });
-    await put(blobKey, html, { access: 'public', contentType: 'text/html; charset=utf-8', addRandomSuffix: false });
+    await put(blobKey, html, { access: 'public', contentType: 'text/html; charset=utf-8', addRandomSuffix: false, allowOverwrite: true });
     await debugLog('blob-uploaded', { bytes: html.length, ms: Date.now() - t0 });
 
     const baseUrl = process.env.APP_BASE_URL || 'https://fmagestionhumana.com.ar';

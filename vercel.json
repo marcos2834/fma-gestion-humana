@@ -88,7 +88,7 @@
   ],
   "functions": {
     "api/mercadopago-webhook-perfil.js": {
-      "maxDuration": 60
+      "maxDuration": 300
     },
     "api/create-perfil-payment.js": {
       "maxDuration": 10

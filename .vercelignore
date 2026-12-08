@@ -1,0 +1,9 @@
+# Archivos internos que no deben publicarse en el sitio
+/README.md
+/DEPLOYMENT.md
+/SITIO-WEB.md
+/backend-perfil.js
+/email-sender.js
+/mercadopago-webhook-perfil.js
+/test_local.html
+/cv-source
