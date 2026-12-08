@@ -528,6 +528,20 @@
     .price { color: var(--color-primary); font-size: 34px; font-weight: 800; margin: 14px 0 6px; line-height: 1.1; }
     .price small { font-size: 13px; font-weight: 500; color: var(--color-text-muted); }
     .price-featured { border: 2px solid var(--color-accent) !important; box-shadow: var(--shadow-lift); }
+    /* ── Mejoras móviles (dic-2026) ── */
+    @media (max-width:720px){
+      .btn{white-space:normal;max-width:100%;text-align:center;justify-content:center}
+      .hero{padding:96px 0 52px}
+      .hero .eyebrow{font-size:.66rem;letter-spacing:.08em;padding:7px 14px}
+      .hero h1{margin:18px 0 16px}
+      .hero .sub{font-size:1.02rem;margin-bottom:26px}
+      .hero-cta{flex-direction:column;align-items:stretch;gap:12px;max-width:420px;margin:0 auto}
+      .hero-cta .btn{width:100%;min-height:54px}
+      .trust-row{gap:10px 18px;margin-top:26px;font-size:.88rem}
+      .res-link{display:inline-flex;align-items:center;min-height:44px}
+      .wa-float{bottom:16px;right:14px;width:50px;height:50px}
+      .wa-float svg{width:24px;height:24px}
+    }
   </style>
   <!-- Meta Pixel · FMA Datos -->
   <script>
