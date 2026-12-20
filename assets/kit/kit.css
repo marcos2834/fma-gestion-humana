@@ -75,3 +75,4 @@
 .kok { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 800;
   background: rgba(106,158,72,.18); border: 1px solid var(--border-green); color: var(--green-light); margin-bottom: 16px; }
 .site-footer .arrep { font-weight: 700; }
+@media (max-width: 520px) { .kprice-chip { flex-wrap: wrap; justify-content: center; font-size: 13px; padding: 10px 16px; margin-left: 6px; margin-right: 6px; } .kbig b { font-size: 42px; } }
