@@ -2,5 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /informe/
+Disallow: /kit-rrhh/admin
+Disallow: /kit-rrhh/demo/
 
 Sitemap: https://www.fmagestionhumana.com.ar/sitemap.xml

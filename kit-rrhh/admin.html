@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel · Kit RRHH Pymes</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+:root{--p:#374878;--g:#6A9E48;--ink:#1f2a44;--mut:#6b7489;--line:#e3e7ef;--bg:#f3f5f9;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--p);color:#fff;padding:16px 26px;display:flex;align-items:center;gap:14px}header b{font-size:17px}header span{opacity:.75;font-size:13px}header .sp{flex:1}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 60px;display:grid;gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}.card h2{font-size:16px;margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}.kpi small{color:var(--mut)}.kpi b{display:block;font-size:26px;letter-spacing:-.02em}
+@media(max-width:800px){.kpis{grid-template-columns:1fr 1fr}}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row label{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--mut)}
+input,textarea,select{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}textarea{width:100%}
+button,.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+button.p{background:var(--p);color:#fff;border-color:var(--p)}button.g{background:var(--g);color:#fff;border-color:var(--g)}button.s{padding:5px 9px;font-size:12.5px}button.d{color:var(--bad)}button:disabled{opacity:.55;cursor:wait}
+table{width:100%;border-collapse:collapse}th,td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);background:#fafbfc}
+td.n{text-align:right;white-space:nowrap}.tag{display:inline-block;padding:1px 8px;border-radius:20px;font-size:12px;font-weight:600;background:#e8f2e1;color:#3f6b25}.tag.x{background:#fde8e6;color:var(--bad)}.tag.m{background:#e9edf7;color:var(--p)}
+.mut{color:var(--mut)}.msg{font-size:13px;margin-top:8px}.ok{color:#3f6b25}.err{color:var(--bad)}
+.tw{overflow:auto;max-height:560px}#login{max-width:380px;margin:80px auto}
+.parts{font-size:13px;color:var(--mut);margin:6px 0}.prog{height:8px;background:#eef1f6;border-radius:6px;overflow:hidden;margin-top:8px;display:none}.prog i{display:block;height:100%;width:0;background:var(--g);transition:width .2s}
+</style>
+</head>
+<body>
+<header><b>Kit RRHH Pymes</b><span>Panel de ventas y actualizaciones</span><div class="sp"></div><a href="/kit-rrhh" style="color:#fff;opacity:.8">Ver la página de venta</a><button class="s" id="salir" style="display:none">Salir</button></header>
+
+<div id="login" class="card">
+  <h2>Ingresar</h2>
+  <p class="mut">Escribí la clave del panel.</p>
+  <form id="lf" class="row"><input type="password" id="clave" placeholder="Clave" style="flex:1" autocomplete="current-password"><button class="p">Entrar</button></form>
+  <div class="msg err" id="lerr"></div>
+</div>
+
+<main id="app" style="display:none">
+  <div class="kpis">
+    <div class="kpi"><small>Ventas</small><b id="kV">—</b></div>
+    <div class="kpi"><small>Facturado</small><b id="kM">—</b></div>
+    <div class="kpi"><small>Descargaron</small><b id="kD">—</b></div>
+    <div class="kpi"><small>Versión publicada</small><b id="kR">—</b><small id="kRf"></small></div>
+  </div>
+
+  <div class="card">
+    <h2>Clientes</h2>
+    <div class="row" style="margin-bottom:12px"><input type="search" id="q" placeholder="Buscar nombre, mail o empresa…" style="flex:1;min-width:220px"><button id="bCsv">Descargar Excel (CSV)</button><button id="bMails">Copiar todos los mails</button><button id="bRef">Actualizar</button></div>
+    <div class="tw"><table><thead><tr><th>Fecha</th><th>Nombre</th><th>Email</th><th>Empresa</th><th class="n">Monto</th><th>Estado</th><th class="n">Descargas</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="msg" id="cmsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>Publicar una versión nueva</h2>
+    <p class="mut" style="margin-top:-6px">Subí el .zip del kit. Los links de descarga de todos los clientes pasan a entregar esta versión.</p>
+    <div class="row">
+      <label>Archivo .zip<input type="file" id="zf" accept=".zip,application/zip"></label>
+      <label>Versión<input id="zv" placeholder="1.1" style="width:110px"></label>
+      <label style="flex:1;min-width:260px">Novedades de esta versión (para el mail)<textarea id="zn" rows="2" placeholder="Qué cambió…"></textarea></label>
+    </div>
+    <div class="parts" id="zparts"></div>
+    <div class="row" style="margin-top:6px"><button class="p" id="zup">Subir y publicar</button><button id="zclr">Quitar archivos</button></div>
+    <div class="prog" id="zprog"><i></i></div>
+    <div class="msg" id="zmsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>Avisar la actualización a todos los clientes</h2>
+    <p class="mut" style="margin-top:-6px">Manda un mail a cada cliente activo con su link personal para descargar la última versión publicada.</p>
+    <textarea id="am" rows="3" placeholder="Mensaje (opcional): qué hay de nuevo"></textarea>
+    <div class="row" style="margin-top:10px"><button class="g" id="aBtn">Enviar aviso a todos</button><button id="aPrueba">Probar solo con los clientes cargados a mano</button></div>
+    <div class="msg" id="amsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>Cargar un cliente a mano</h2>
+    <p class="mut" style="margin-top:-6px">Para ventas por transferencia, regalos o para probar: lo registra y le manda el mail con el link de descarga.</p>
+    <div class="row">
+      <label>Nombre<input id="mN"></label><label>Email<input id="mE" type="email"></label><label>Empresa<input id="mC"></label><label>Monto<input id="mM" type="number" value="0" style="width:110px"></label>
+      <label style="display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" id="mS" checked> mandar mail</label>
+      <button class="p" id="mBtn">Registrar</button>
+    </div>
+    <div class="msg" id="mmsg"></div>
+  </div>
+</main>
+
+<script type="module">
+import { upload } from 'https://esm.sh/@vercel/blob@2/client';
+const $=s=>document.querySelector(s);
+let KEY='';try{KEY=sessionStorage.getItem('kitAdmin')||''}catch(e){}
+let DATA={clientes:[],release:null};let partes=[];
+const pesos=n=>'$'+Number(n||0).toLocaleString('es-AR');
+const fecha=s=>s?new Date(s).toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'}):'';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(accion,extra={}){const r=await fetch('/api/kit-admin',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':KEY},body:JSON.stringify({accion,...extra})});const j=await r.json().catch(()=>({error:'Respuesta inválida'}));if(r.status===401){salir();throw new Error('Clave incorrecta')}if(!r.ok)throw new Error(j.error||'Error');return j}
+function msg(id,t,ok){const e=$(id);e.className='msg '+(ok?'ok':'err');e.textContent=t}
+function salir(){KEY='';try{sessionStorage.removeItem('kitAdmin')}catch(e){};$('#app').style.display='none';$('#login').style.display='';$('#salir').style.display='none'}
+async function cargar(){
+  DATA=await api('estado');
+  const act=DATA.clientes.filter(c=>c.estado!=='anulado');
+  $('#kV').textContent=act.length;$('#kM').textContent=pesos(act.reduce((s,c)=>s+(+c.monto||0),0));$('#kD').textContent=act.filter(c=>c.descargas>0).length;
+  $('#kR').textContent=DATA.release?'v'+DATA.release.version:'Ninguna';$('#kRf').textContent=DATA.release?'publicada el '+fecha(DATA.release.fecha)+(DATA.release.bytes?' · '+(DATA.release.bytes/1048576).toFixed(1)+' MB':''):'Subí el .zip abajo';
+  pintar();
+}
+function pintar(){
+  const q=$('#q').value.trim().toLowerCase();
+  const cs=DATA.clientes.filter(c=>!q||[c.nombre,c.email,c.empresa,c.id].join(' ').toLowerCase().includes(q));
+  $('#tb').innerHTML=cs.map(c=>`<tr data-id="${esc(c.id)}"><td class="mut">${fecha(c.fecha)}</td><td><b>${esc(c.nombre)}</b><div class="mut" style="font-size:12px">${esc(c.id)}</div></td><td>${esc(c.email)}</td><td>${esc(c.empresa||'')}</td><td class="n">${pesos(c.monto)}</td>
+  <td>${c.estado==='anulado'?'<span class="tag x">anulado</span>':c.origen==='manual'?'<span class="tag m">a mano</span>':'<span class="tag">activo</span>'}${c.mailEnviado===false?'<div class="err" style="font-size:12px">mail no enviado</div>':''}</td><td class="n">${c.descargas||0}</td>
+  <td style="white-space:nowrap"><button class="s" data-a="link">Copiar link</button> <button class="s" data-a="mail">Reenviar mail</button> <button class="s ${c.estado==='anulado'?'':'d'}" data-a="estado">${c.estado==='anulado'?'Reactivar':'Anular'}</button></td></tr>`).join('')||'<tr><td colspan="8" class="mut" style="padding:20px">Todavía no hay ventas.</td></tr>';
+  $('#tb').querySelectorAll('button').forEach(b=>b.onclick=async()=>{const c=DATA.clientes.find(x=>x.id===b.closest('tr').dataset.id);
+    try{if(b.dataset.a==='link'){await navigator.clipboard.writeText(c.link);msg('#cmsg','Link de '+c.nombre+' copiado',true)}
+    else if(b.dataset.a==='mail'){b.disabled=true;await api('reenviar',{id:c.id});msg('#cmsg','Mail reenviado a '+c.email,true);b.disabled=false}
+    else{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro? Tocá de nuevo';return}await api('estadoCliente',{id:c.id,estado:c.estado==='anulado'?'activo':'anulado'});await cargar();msg('#cmsg','Listo',true)}}
+    catch(e){msg('#cmsg',e.message);b.disabled=false}});
+}
+$('#q').oninput=pintar;$('#bRef').onclick=()=>cargar().catch(e=>msg('#cmsg',e.message));
+$('#bCsv').onclick=()=>{const rows=[['Fecha','Nombre','Email','Empresa','Monto','Estado','Origen','Descargas','Compra','Link de descarga'],...DATA.clientes.map(c=>[fecha(c.fecha),c.nombre,c.email,c.empresa,c.monto,c.estado,c.origen,c.descargas||0,c.id,c.link])];
+  const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='clientes_kit_rrhh_'+new Date().toISOString().slice(0,10)+'.csv';a.click()};
+$('#bMails').onclick=async()=>{const m=DATA.clientes.filter(c=>c.estado!=='anulado').map(c=>c.email).join(', ');try{await navigator.clipboard.writeText(m);msg('#cmsg',DATA.clientes.length+' mails copiados',true)}catch(e){msg('#cmsg',m,true)}};
+// subir versión (acepta el .zip entero o en partes .001, .002… que se unen en orden)
+$('#zf').onchange=()=>{for(const f of $('#zf').files)partes.push(f);partes.sort((a,b)=>a.name.localeCompare(b.name));$('#zparts').textContent=partes.length?partes.map(f=>f.name+' ('+(f.size/1048576).toFixed(1)+' MB)').join(' + '):'';$('#zf').value=''};
+$('#zclr').onclick=()=>{partes=[];$('#zparts').textContent=''};
+$('#zup').onclick=async()=>{
+  if(!partes.length)return msg('#zmsg','Elegí el archivo .zip');const v=$('#zv').value.trim();if(!v)return msg('#zmsg','Poné el número de versión');
+  const blob=new Blob(partes,{type:'application/zip'});const b=$('#zup');b.disabled=true;$('#zprog').style.display='block';msg('#zmsg','Subiendo…',true);
+  try{
+    const r=await upload('kit/descargas/Kit-RRHH-Pymes-v'+v.replace(/[^0-9A-Za-z.-]/g,'')+'.zip',blob,{access:'public',handleUploadUrl:'/api/kit-subir',clientPayload:JSON.stringify({clave:KEY}),contentType:'application/zip',multipart:blob.size>8e6,onUploadProgress:p=>{$('#zprog i').style.width=p.percentage+'%'}});
+    await api('publicar',{url:r.url,version:v,notas:$('#zn').value,bytes:blob.size});
+    msg('#zmsg','Versión '+v+' publicada. Los links de descarga ya entregan esta versión.',true);partes=[];$('#zparts').textContent='';await cargar();
+  }catch(e){msg('#zmsg','No se pudo subir: '+e.message)}finally{b.disabled=false}
+};
+async function avisar(soloPrueba,btn){
+  if(btn.dataset.ok!=='1'){btn.dataset.ok='1';btn.dataset.t=btn.textContent;btn.textContent='¿Seguro? Tocá de nuevo para enviar';return}
+  btn.disabled=true;btn.textContent='Enviando…';
+  try{const r=await api('avisar',{mensaje:$('#am').value,soloPrueba});msg('#amsg',`Enviado a ${r.enviados} cliente(s)`+(r.errores?.length?'. Errores: '+r.errores.join('; '):''),!r.errores?.length)}catch(e){msg('#amsg',e.message)}
+  btn.disabled=false;btn.dataset.ok='';btn.textContent=btn.dataset.t;
+}
+$('#aBtn').onclick=e=>avisar(false,e.target);$('#aPrueba').onclick=e=>avisar(true,e.target);
+$('#mBtn').onclick=async()=>{const b=$('#mBtn');b.disabled=true;try{const r=await api('manual',{nombre:$('#mN').value,email:$('#mE').value,empresa:$('#mC').value,monto:+$('#mM').value||0,enviarMail:$('#mS').checked});msg('#mmsg','Registrado '+r.cliente.email+(r.mail?' · mail: '+r.mail:''),r.mail!=='error');['#mN','#mE','#mC'].forEach(s=>$(s).value='');await cargar()}catch(e){msg('#mmsg',e.message)}b.disabled=false};
+$('#lf').onsubmit=async e=>{e.preventDefault();KEY=$('#clave').value.trim();try{await entrar()}catch(er){$('#lerr').textContent=er.message}};
+$('#salir').onclick=salir;
+async function entrar(){await cargar();try{sessionStorage.setItem('kitAdmin',KEY)}catch(e){};$('#login').style.display='none';$('#app').style.display='';$('#salir').style.display=''}
+if(KEY)entrar().catch(()=>salir());
+</script>
+</body>
+</html>

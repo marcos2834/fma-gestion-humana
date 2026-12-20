@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Demo · Uniformes y EPP · Kit RRHH Pymes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23374878'/%3E%3Ctext x='32' y='42' font-size='28' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EUN%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bordo:#84221F; --bordo-2:#9b2d29; --bordo-3:#6c1a18; --bordo-soft:#f8eeed; --oro:#E7AF19; --oro-soft:#fdf6e1;
+  --lab:#87A0C6; --agro:#97BD5F; --h:#4f74a8; --h-soft:#e9eff8; --m:#b0466e; --m-soft:#f8e9ef;
+  --ink:#1f1d1c; --ink-2:#55504d; --ink-3:#8a8480; --line:#ebe6e2; --bg:#f6f3f0; --card:#fff;
+  --ok:#2f7d4f; --ok-soft:#e5f3ea; --warn:#a86300; --warn-soft:#fff3dc; --bad:#b3261e; --bad-soft:#fdeceb;
+  --r:12px; --sh:0 1px 2px rgba(60,30,20,.05),0 4px 14px rgba(60,30,20,.05); --sh2:0 6px 24px rgba(60,30,20,.12);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"Open Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13.5px;color:var(--ink);background:var(--bg);display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+/* ---------- sidebar ---------- */
+aside{background:linear-gradient(180deg,var(--bordo) 0%,var(--bordo-3) 100%);color:#fff;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 14px 16px;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 22px;border-bottom:1px solid rgba(255,255,255,.14);margin-bottom:14px}
+.brand img{height:34px}
+.brand div{font-size:11.5px;line-height:1.3;opacity:.85;border-left:2px solid var(--oro);padding-left:10px}
+.brand b{display:block;font-size:13.5px;opacity:1;letter-spacing:.2px}
+#tabs{display:flex;flex-direction:column;gap:2px}
+#tabs button{display:flex;align-items:center;gap:11px;border:0;background:none;color:rgba(255,255,255,.82);padding:10px 12px;border-radius:9px;cursor:pointer;font-weight:600;text-align:left;transition:background .15s,color .15s,transform .15s}
+#tabs button svg{width:18px;height:18px;flex:none;opacity:.9}
+#tabs button:hover{background:rgba(255,255,255,.09);color:#fff}
+#tabs button.on{background:#fff;color:var(--bordo);box-shadow:0 4px 12px rgba(0,0,0,.18)}
+#tabs button .n{margin-left:auto;min-width:20px;padding:0 6px;border-radius:10px;background:var(--oro);color:#fff;font-size:11px;line-height:20px;text-align:center}
+#tabs button.on .n{background:var(--bordo);color:#fff}
+.side-foot{margin-top:auto;padding:14px 8px 0;border-top:1px solid rgba(255,255,255,.14);font-size:11.5px;opacity:.8}
+.side-foot .stripe{height:4px;background:var(--oro);border-radius:2px;margin-bottom:10px;width:40px}
+/* ---------- topbar ---------- */
+.mainwrap{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(246,243,240,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:12px 26px;flex-wrap:wrap}
+.topbar h1{font-size:18px;margin:0;font-weight:700;display:flex;align-items:center;gap:10px}
+.topbar h1 svg{width:22px;height:22px;color:var(--bordo)}
+.topbar .sp{flex:1}
+.campbox{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 12px;box-shadow:var(--sh)}
+.campbox span{font-size:11.5px;color:var(--ink-3);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.campbox select{border:0;font-weight:700;color:var(--bordo);background:transparent;padding:4px 2px;cursor:pointer}
+.status{font-size:12px;padding:6px 11px;border-radius:20px;background:var(--ok-soft);color:var(--ok);white-space:nowrap;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.status.warn{background:var(--warn-soft);color:var(--warn)}
+main{padding:22px 26px 70px;max-width:1500px;width:100%;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:980px){body{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:10px}.brand{border:0;padding:0 8px;margin:0}#tabs{flex-direction:row;flex-wrap:wrap}.side-foot{display:none}}
+h2{font-size:17px;margin:0 0 4px}
+h3{font-size:14px;margin:0 0 10px}
+.sub{color:var(--ink-3);font-size:12.5px;margin:0 0 16px;max-width:980px;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:var(--sh)}
+.card h3{display:flex;align-items:center;gap:8px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:1100px){.g2,.g3{grid-template-columns:1fr}}
+/* ---------- KPIs ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:15px 16px;box-shadow:var(--sh);display:flex;gap:13px;align-items:flex-start;transition:transform .15s,box-shadow .15s}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.kpi .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--bordo-soft);color:var(--bordo);flex:none}
+.kpi .ic svg{width:20px;height:20px}
+.kpi .l{font-size:12px;color:var(--ink-3);font-weight:600}
+.kpi .v{font-size:25px;font-weight:700;margin-top:1px;line-height:1.15}
+.kpi .d{font-size:12px;color:var(--ink-2)}
+.kpi.ok .ic{background:var(--ok-soft);color:var(--ok)} .kpi.ok .v{color:var(--ok)}
+.kpi.bad .ic{background:var(--bad-soft);color:var(--bad)} .kpi.bad .v{color:var(--bad)}
+.kpi.gold .ic{background:var(--oro-soft);color:#a77700}
+.ring{--p:0;width:118px;height:118px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),#eee 0);display:grid;place-items:center;flex:none}
+.ring div{width:90px;height:90px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;font-size:11px;color:var(--ink-3)}
+.ring b{display:block;font-size:22px;color:var(--ink)}
+/* ---------- controles ---------- */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar .sp{flex:1}
+input[type=text],input[type=number],input[type=date],input[type=search],select,textarea{border:1px solid #ddd6d0;border-radius:8px;padding:7px 9px;background:#fff;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--oro);box-shadow:0 0 0 3px rgba(231,175,25,.22)}
+input[type=search]{padding-left:30px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%238a8480' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") no-repeat 10px center}
+.btn{border:1px solid #ddd6d0;background:#fff;border-radius:8px;padding:7px 13px;cursor:pointer;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+.btn svg{width:15px;height:15px}
+.btn:hover{border-color:var(--bordo);color:var(--bordo);transform:translateY(-1px)}
+.btn.p{background:var(--bordo);border-color:var(--bordo);color:#fff;box-shadow:0 3px 10px rgba(132,34,31,.25)}
+.btn.p:hover{background:var(--bordo-2);color:#fff}
+.btn.gold{background:var(--oro);border-color:var(--oro);color:#fff}
+.btn.s{padding:4px 9px;font-size:12px;border-radius:7px}
+.btn.d{color:var(--bad)} .btn.d:hover{border-color:var(--bad);background:var(--bad-soft)}
+.btn.g{border-color:transparent;background:none}
+.btn.ic{padding:5px 7px}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.seg{display:inline-flex;background:#ece7e3;border-radius:9px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:6px 13px;cursor:pointer;font-weight:600;border-radius:7px;color:var(--ink-2);transition:all .15s}
+.seg button.on{background:#fff;color:var(--bordo);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+/* ---------- tablas ---------- */
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:11.5px;color:var(--ink-3);font-weight:700;text-transform:uppercase;letter-spacing:.3px;background:#faf8f6;position:sticky;top:0;z-index:1}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer} tbody tr{transition:background .12s} tbody tr:hover td{background:#fcf8f6}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:#fff;box-shadow:var(--sh)}
+.card .tw{box-shadow:none}
+.muted{color:var(--ink-3)}
+.small{font-size:12px}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:10px;font-size:11.5px;font-weight:600;background:#efebe7;color:var(--ink-2);white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)} .tag.bad{background:var(--bad-soft);color:var(--bad)} .tag.warn{background:var(--warn-soft);color:var(--warn)} .tag.b{background:var(--bordo-soft);color:var(--bordo)}
+.tag.h{background:var(--h-soft);color:var(--h)} .tag.m{background:var(--m-soft);color:var(--m)}
+.tag.inv{background:#e8eef7;color:#3d5f90} .tag.ver{background:#fdf1d6;color:#8a5e00}
+.pos{color:var(--ok);font-weight:600}.neg{color:var(--bad);font-weight:700}
+/* ---------- personas ---------- */
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none;background:var(--bordo-soft);color:var(--bordo)}
+.av.H{background:var(--h-soft);color:var(--h)} .av.M{background:var(--m-soft);color:var(--m)}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.who .nm{font-weight:700}
+.who .mt{font-size:12px;color:var(--ink-3)}
+/* ---------- entregas ---------- */
+.plist{display:flex;flex-direction:column;gap:10px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;grid-template-columns:300px 1fr auto;gap:14px;align-items:center;box-shadow:var(--sh);transition:box-shadow .15s,border-color .15s}
+.pcard:hover{box-shadow:var(--sh2);border-color:#e0d6d0}
+.pcard.done{background:linear-gradient(90deg,var(--ok-soft),#fff 40%)}
+@media(max-width:1000px){.pcard{grid-template-columns:1fr}}
+.pbar{height:5px;background:#eee;border-radius:3px;overflow:hidden;margin-top:6px;width:150px}
+.pbar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #ddd6d0;border-radius:18px;padding:4px 11px;font-size:12px;cursor:pointer;background:#fff;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;transition:all .15s}
+.chip b{font-weight:700}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.chip.nostock .dot{background:#e0a526}
+.chip.done{background:var(--ok-soft);border-color:#b9dcc5;color:var(--ok)}
+.chip.done::before{content:"✓";font-weight:700}
+.chip.part{background:var(--warn-soft);border-color:#f0d19a}
+.chip.notalle{border-color:var(--bad);color:var(--bad);border-style:dashed}
+.chip:hover{border-color:var(--bordo);transform:translateY(-1px);box-shadow:0 3px 8px rgba(0,0,0,.08)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-3);margin:-6px 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+/* ---------- barras ---------- */
+.bar{height:8px;background:#eee;border-radius:4px;overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.hbar{display:grid;grid-template-columns:170px 1fr 70px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.hbar:last-child{border:0}
+.hbar .tr{height:12px;background:#f0ebe7;border-radius:6px;overflow:hidden;display:flex}
+.hbar .tr i{display:block;height:100%}
+.alert{padding:11px 13px;border-radius:10px;margin-bottom:8px;display:flex;gap:10px;align-items:center;border:1px solid transparent}
+.alert.bad{background:var(--bad-soft);border-color:#f5cfcb} .alert.warn{background:var(--warn-soft);border-color:#f3dca9} .alert.ok{background:var(--ok-soft);border-color:#c5e3d0}
+.alert .sp{flex:1}
+.alert>span{flex:0 1 auto}
+td input[type=number]{padding:4px 6px}
+/* ---------- kits ---------- */
+.kitw{overflow:auto;max-height:72vh;border:1px solid var(--line);border-radius:var(--r);background:#fff;box-shadow:var(--sh)}
+.kitw table{width:auto}
+.kitw th{white-space:nowrap;font-size:11px;writing-mode:vertical-rl;transform:rotate(180deg);height:135px;vertical-align:bottom;padding:8px 4px;text-align:left;text-transform:none;letter-spacing:0}
+.kitw th.h{writing-mode:horizontal-tb;transform:none;height:auto;vertical-align:bottom}
+.kitw td{padding:3px 4px;text-align:center}
+.kitw td.l{text-align:left;white-space:nowrap;position:sticky;left:0;background:#fff;z-index:1;padding:5px 10px;min-width:260px}
+.kitw th.l{position:sticky;left:0;z-index:3}
+.kitw input{width:38px;text-align:center;padding:4px 2px}
+.kitw input.has{background:var(--bordo-soft);border-color:#dcb3b0;font-weight:700;color:var(--bordo)}
+.kitw tr.sub td.l{padding-left:28px}
+.kitw tr.grpH td{border-top:2px solid var(--line)}
+/* ---------- prendas ---------- */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.pcat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px;transition:transform .15s,box-shadow .15s;position:relative}
+.pcat:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.pcat.off{opacity:.55}
+.pcat .top{display:flex;gap:12px;align-items:center}
+.pcat .ico{width:42px;height:42px;border-radius:12px;background:var(--bordo-soft);color:var(--bordo);display:grid;place-items:center;flex:none}
+.pcat .ico svg{width:22px;height:22px}
+.pcat .ti{font-weight:700;font-size:14.5px}
+.pcat .pv{font-size:12px;color:var(--ink-3)}
+.pcat .tags{display:flex;gap:5px;flex-wrap:wrap}
+.pcat .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#faf8f6;border-radius:9px;padding:8px}
+.pcat .stats div{text-align:center;font-size:11px;color:var(--ink-3)}
+.pcat .stats b{display:block;font-size:16px;color:var(--ink)}
+.pcat .acts{display:flex;gap:6px;justify-content:flex-end}
+.inv-card{border:1px solid var(--line);border-radius:var(--r);background:#fff;margin-bottom:12px;box-shadow:var(--sh);overflow:hidden}
+.inv-card>.hd{display:flex;gap:10px;align-items:center;padding:12px 14px;cursor:pointer;transition:background .12s}
+.inv-card>.hd:hover{background:#fcf8f6}
+.inv-card>.hd .t{font-weight:700}
+.inv-card>.hd .sp{flex:1}
+.inv-card input.stk{width:74px;text-align:right}
+/* ---------- modal ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(40,20,18,.42);backdrop-filter:blur(2px);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:40px 12px}
+.modal-bg.on{display:flex;animation:fadebg .15s}
+@keyframes fadebg{from{opacity:0}to{opacity:1}}
+.modal{background:#fff;border-radius:16px;width:min(1000px,100%);box-shadow:0 24px 70px rgba(0,0,0,.28);animation:pop .18s ease}
+@keyframes pop{from{opacity:0;transform:scale(.97) translateY(8px)}to{opacity:1;transform:none}}
+.modal.sm{width:min(520px,100%)}
+.modal .mh{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal .mh h3{margin:0;flex:1;font-size:15.5px}
+.modal .mb{padding:18px 20px;max-height:calc(100vh - 210px);overflow:auto}
+.modal .mf{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;background:#fbf9f7;border-radius:0 0 16px 16px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 14px;margin-bottom:14px}
+.fgrid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2);font-weight:600}
+.fgrid label.ck{flex-direction:row;align-items:center;gap:8px}
+.sect{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--bordo);margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+.sect::after{content:"";flex:1;height:1px;background:var(--line)}
+.talles input{width:100%}
+.talles td{padding:5px 6px}
+.talles tr.req td:first-child{font-weight:700}
+.talles .q{width:62px;text-align:center}
+.toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:12.5px;user-select:none}
+.toggle input{appearance:none;width:34px;height:20px;background:#d8d0ca;border-radius:10px;position:relative;cursor:pointer;transition:background .15s;margin:0;border:0;padding:0}
+.toggle input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle input:checked{background:var(--bordo)}
+.toggle input:checked::after{left:16px}
+.empty{padding:34px;text-align:center;color:var(--ink-3)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(10px);background:#2a2422;color:#fff;padding:11px 18px;border-radius:10px;z-index:90;opacity:0;transition:all .2s;pointer-events:none;box-shadow:var(--sh2);font-weight:600}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.help{background:var(--oro-soft);border:1px solid #f1dc9c;border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.55}
+.help b{color:#6b4c00}
+.erow{display:grid;grid-template-columns:90px 1fr 90px 120px auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.erow:last-child{border:0}
+.card h3 svg,.alert svg,h3 svg{width:18px;height:18px;flex:none;color:var(--bordo)}
+.alert.bad svg{color:var(--bad)} .alert.warn svg{color:var(--warn)} .alert.ok svg{color:var(--ok)}
+.tag svg{width:12px;height:12px}
+.who{min-width:0}
+
+main>h2:first-child{display:none}
+.kitdemo{display:inline-flex;align-items:center;gap:8px;background:var(--oro-soft);border:1px solid var(--oro);border-radius:10px;padding:5px 6px 5px 10px;font-size:12.5px;font-weight:600}
+.kitdemo>span{background:var(--oro);color:#fff;border-radius:6px;padding:2px 7px;font-size:11px;letter-spacing:.5px}
+.kitopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;text-align:left}
+.kitopt{border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;transition:all .15s;background:#fff}
+.kitopt:hover{border-color:var(--bordo);box-shadow:var(--sh2);transform:translateY(-2px)}
+.kitopt b{display:block;font-size:14px;margin-bottom:5px}.kitopt span{font-size:12px;color:var(--ink-3);line-height:1.45;display:block}
+.kitopt.main{border-color:var(--oro);background:var(--oro-soft)}
+.brand img{height:auto}
+</style>
+<style>#kitBuy{position:fixed;right:18px;bottom:18px;z-index:950;display:flex;align-items:center;gap:10px;background:#1f2a44;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.28);font:13px/1.35 system-ui,-apple-system,Segoe UI,sans-serif}#kitBuy b{font-size:14px}#kitBuy a{background:#6A9E48;color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:9px 14px;white-space:nowrap}#kitBuy .x{background:none;border:0;color:#9fb0d0;cursor:pointer;font-size:16px;padding:0 2px}@media(max-width:700px){#kitBuy span{display:none}}</style></head>
+<body>
+<aside>
+  <div class="brand" id="brand"></div>
+  <nav id="tabs"></nav>
+  <div class="side-foot"><div class="stripe"></div><b>Uniformes y EPP</b><br><span id="sideInfo"></span><br><span style="opacity:.7">Kit RRHH Pymes · FMA Gestión Humana</span></div>
+</aside>
+<div class="mainwrap">
+  <div class="topbar"><h1 id="pgTitle"></h1><div class="sp"></div>
+    <div class="campbox"><span>Campaña</span><select id="campSel"></select></div>
+    <span id="demoSlot"></span><span class="status" id="saveStatus">—</span>
+    <button class="btn p" id="btnFile" title="Guardar en el archivo de datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>Guardar</button>
+  </div>
+  <main id="view"></main>
+</div>
+<div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<datalist id="dlArea"></datalist><datalist id="dlPuesto"></datalist><datalist id="dlSuc"></datalist><datalist id="dlProv"></datalist><datalist id="dlModelo"></datalist>
+<script>
+const SEED=(function(){
+  let a=4242;const r=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const pick=x=>x[Math.floor(r()*x.length)];
+  const NF=['LUCÍA','VALENTINA','FLORENCIA','CAMILA','PAULA','NATALIA','ROMINA','CAROLINA','SOFÍA','AGUSTINA','JULIETA','DANIELA','GABRIELA','MARINA','BELÉN','MICAELA','ANDREA','NOELIA','CECILIA','VICTORIA'];
+  const NM=['MARTÍN','DIEGO','LUCAS','MATÍAS','SEBASTIÁN','FEDERICO','GONZALO','NICOLÁS','FACUNDO','PABLO','HERNÁN','JAVIER','RODRIGO','EZEQUIEL','LEANDRO','FRANCO','TOMÁS','GUSTAVO','RAMIRO','DAMIÁN','IGNACIO','SERGIO','WALTER','CRISTIAN'];
+  const AP=['GONZÁLEZ','RODRÍGUEZ','FERNÁNDEZ','LÓPEZ','MARTÍNEZ','GARCÍA','PÉREZ','ROMERO','SOSA','TORRES','ÁLVAREZ','RUIZ','FLORES','BENÍTEZ','ACOSTA','MEDINA','HERRERA','AGUIRRE','PEREYRA','GIMÉNEZ','MOLINA','SILVA','CASTRO','ROJAS','LUNA','CABRERA','RÍOS','GODOY','MORENO','FERREYRA','PERALTA','VEGA','BUSTOS','QUIROGA','OJEDA','BIANCHI','ROSSI','GALLO'];
+  const EST=[['Producción','Planta',[['Supervisor de turno',3],['Operario de producción',16],['Operario de envasado',6]],'Producción'],['Mantenimiento','Planta',[['Mecánico',3],['Electricista',2]],'Mantenimiento'],['Calidad','Planta',[['Analista de calidad',2],['Auxiliar de laboratorio',3]],'Laboratorio'],['Logística','Planta',[['Encargado de depósito',1],['Operador de autoelevador',3],['Chofer',3]],'Logística'],['Administración','Casa Central',[['Administrativo contable',3],['Tesorería',1],['Analista de RRHH',1]],'Administrativo'],['Comercial','Casa Central',[['Vendedor',4],['Atención al cliente',1]],'Comercial'],['Dirección','Casa Central',[['Gerente General',1],['Gerente Comercial',1]],'Gerencia']];
+  const prendas=[
+   {id:'calzado',nombre:'Calzado de seguridad',porSexo:false,temporadas:['verano'],proveedor:'Proveedor EPP SRL',usaModelo:true,categoria:'EPP',activa:true,tallesLista:['35','36','37','38','39','40','41','42','43','44','45','46']},
+   {id:'pantalon_cargo',nombre:'Pantalón cargo',porSexo:false,temporadas:['invierno','verano'],proveedor:'Textil Norte',usaModelo:false,categoria:'Prenda',activa:true,tallesLista:['36','38','40','42','44','46','48','50','52','54','56']},
+   {id:'pantalon_gab',nombre:'Pantalón gabardina',porSexo:true,temporadas:['invierno','verano'],proveedor:'Confecciones Centro',usaModelo:false,categoria:'Prenda',activa:true},
+   {id:'camisa_trabajo',nombre:'Camisa de trabajo (grafa)',porSexo:false,temporadas:['invierno','verano'],proveedor:'Textil Norte',usaModelo:false,categoria:'Prenda',activa:true},
+   {id:'camisa_adm',nombre:'Camisa administrativa',porSexo:true,temporadas:['invierno','verano'],proveedor:'Confecciones Centro',usaModelo:false,categoria:'Prenda',activa:true},
+   {id:'chomba',nombre:'Chomba institucional',porSexo:true,temporadas:['invierno','verano'],proveedor:'Bordados del Sur',usaModelo:false,categoria:'Prenda',activa:true},
+   {id:'remera',nombre:'Remera de algodón',porSexo:false,temporadas:['verano'],proveedor:'Bordados del Sur',usaModelo:false,categoria:'Prenda',activa:true},
+   {id:'buzo',nombre:'Buzo de algodón',porSexo:false,temporadas:['invierno'],proveedor:'Textil Norte',usaModelo:false,categoria:'Prenda',activa:true},
+   {id:'campera',nombre:'Campera de abrigo',porSexo:false,temporadas:['invierno'],proveedor:'Textil Norte',usaModelo:false,categoria:'Prenda',activa:true},
+   {id:'sweater',nombre:'Sweater',porSexo:false,temporadas:['invierno'],proveedor:'Confecciones Centro',usaModelo:false,categoria:'Prenda',activa:true},
+   {id:'chaleco',nombre:'Chaleco reflectivo',porSexo:false,temporadas:['invierno','verano'],proveedor:'Proveedor EPP SRL',usaModelo:false,categoria:'EPP',activa:true},
+   {id:'guardapolvo',nombre:'Guardapolvo blanco',porSexo:false,temporadas:['invierno','verano'],proveedor:'Confecciones Centro',usaModelo:false,categoria:'Prenda',activa:true},
+  ];
+  const kits={invierno:{'Producción':{pantalon_cargo:2,chomba:2,buzo:1,campera:1},'Mantenimiento':{pantalon_cargo:2,camisa_trabajo:2,buzo:1,campera:1},'Laboratorio':{guardapolvo:1,pantalon_cargo:2,chomba:2,buzo:1},'Logística':{pantalon_cargo:2,chomba:2,buzo:1,campera:1,chaleco:1},'Administrativo|H':{pantalon_gab:2,camisa_adm:2,sweater:1},'Administrativo|M':{pantalon_gab:2,camisa_adm:2,chomba:1,sweater:1},'Comercial':{pantalon_gab:2,camisa_adm:2,campera:1},'Gerencia':{camisa_adm:2,sweater:1}},
+   verano:{'Producción':{calzado:1,pantalon_cargo:2,remera:3},'Mantenimiento':{calzado:1,pantalon_cargo:2,camisa_trabajo:2},'Laboratorio':{calzado:1,guardapolvo:1,pantalon_cargo:2,chomba:2},'Logística':{calzado:1,pantalon_cargo:2,remera:3,chaleco:1},'Administrativo|H':{pantalon_gab:2,camisa_adm:1,chomba:2},'Administrativo|M':{pantalon_gab:2,camisa_adm:1,chomba:2},'Comercial':{pantalon_gab:2,chomba:3},'Gerencia':{camisa_adm:2,chomba:2}}};
+  const grupos={};const personas=[];const used=new Set();let n=1;
+  const TL=['XS','S','M','L','XL','2XL','3XL'];
+  for(const[area,suc,pus,g]of EST)for(const[pu,k]of pus){grupos[pu]=g;for(let i=0;i<k;i++){
+    const fem=g==='Producción'||g==='Logística'||g==='Mantenimiento'?r()<.2:r()<.55;const sx=fem?'M':'H';let nom;do{nom=pick(AP)+' '+pick(fem?NF:NM)}while(used.has(nom));used.add(nom);
+    const base=fem?Math.floor(r()*4):1+Math.floor(r()*5);const pt=String((fem?36:40)+2*Math.floor(r()*(fem?6:8)));const cz=String((fem?35:39)+Math.floor(r()*(fem?5:7)));
+    const talles={};const need=new Set([...Object.keys(kits.invierno[g]||kits.invierno[g+'|'+sx]||{}),...Object.keys(kits.verano[g]||kits.verano[g+'|'+sx]||{})]);
+    for(const f of need){if(r()<.035)continue;talles[f]={talle:f==='calzado'?cz:/pantalon/.test(f)?pt:TL[Math.min(6,base+(r()<.2?1:0))],modelo:f==='calzado'?(g==='Mantenimiento'?'Dieléctrico':g==='Laboratorio'?'Liviano':'Clásico'):''}}
+    personas.push({id:'p'+String(n).padStart(3,'0'),empresa:'',nombre:nom,sexo:sx,sucursal:suc,area,puesto:pu,activo:true,talles,ajustes:{invierno:{},verano:{}},obs:''});n++}}
+  personas[3].ajustes.verano.remera=4;personas[3].obs='Pidió una remera extra por turno noche';
+  return{version:4,kitModel:'puesto',grupos,kitSexo:{'Administrativo':true},prendas,personas,kits,
+    campanias:[{id:'c_inv26',nombre:'Invierno 2026',temporada:'invierno',estado:'cerrada'},{id:'c_ver27',nombre:'Verano 2027',temporada:'verano',estado:'abierta'},{id:'c_inv27',nombre:'Invierno 2027',temporada:'invierno',estado:'abierta'}],
+    campaniaActiva:'c_ver27',stock:{},movimientos:[],entregas:[],pedidos:{},
+    config:{margen:10,demo:true,empresa:'Alimentos del Valle S.A.',color:'#374878',color2:'#6A9E48',logo:''},_demoFill:true,savedAt:''};
+})();
+
+const LOGO_B='';
+/* ---------- espacio de datos por carpeta: cada carpeta del kit = una empresa ---------- */
+const KITNS=(()=>{try{const p=decodeURIComponent(location.pathname).replace(/\\/g,'/').toLowerCase();const dir=p.slice(0,p.lastIndexOf('/'));let h=5381;for(let i=0;i<dir.length;i++)h=((h<<5)+h+dir.charCodeAt(i))|0;return(h>>>0).toString(36)}catch(e){return'x'}})();
+const KK=k=>'fmakit_'+KITNS+'_'+k;
+/* trae datos guardados con la clave vieja (versión sin carpetas) la primera vez y la libera */
+function kitMigrar(nueva,vieja){try{if(localStorage.getItem(nueva)===null){const v=localStorage.getItem(vieja);if(v!==null){localStorage.setItem(nueva,v);localStorage.removeItem(vieja)}}}catch(e){}}
+
+const LS_KEY=KK('uniformes');kitMigrar(LS_KEY,'fmakit_uniformes');kitMigrar(KK('personal'),'fmakit_personal');
+const TALLES_BASE=['XXS','XS','S','M','L','XL','2XL','3XL','4XL','5XL'];
+const NUM_BASE=['34','36','38','40','42','44','46','48','50','52','54','56','58','60','62'];
+let DB, PR={}, TAB='resumen', fileHandle=null, dirtyFile=false;
+const UI={ent:{q:'',area:'',suc:'',est:'pend'}, per:{q:'',area:'',puesto:'',suc:'',est:'act',falt:false}, kitTemp:'verano', inv:{q:'',soloTemp:true,open:{}}, mov:false};
+
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nt=t=>{t=String(t??'').trim().toUpperCase().replace(/\s+/g,' ').replace(/\|/g,'/');return ({XXL:'2XL',XXXL:'3XL'})[t]||t;};
+const hoy=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const fmtF=s=>s?s.split('-').reverse().join('/'):'';
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const nrm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const fmtN=n=>Number(n||0).toLocaleString('es-AR');
+const sexoTxt=s=>s==='M'?'Mujer':s==='H'?'Hombre':(s||'—');
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2400)}
+function sortTalle(a,b){const ia=TALLES_BASE.indexOf(a),ib=TALLES_BASE.indexOf(b);if(ia>=0&&ib>=0)return ia-ib;const na=parseFloat(a),nb=parseFloat(b);if(!isNaN(na)&&!isNaN(nb))return na-nb||a.localeCompare(b);if(ia>=0)return -1;if(ib>=0)return 1;return a.localeCompare(b)}
+
+/* ---------- íconos ---------- */
+const IC={
+ resumen:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+ entregas:'<path d="m16 16 2 2 4-4"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/>',
+ inventario:'<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+ pedido:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+ personal:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+ prendas:'<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+ kits:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+ datos:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+ epp:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+ edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ alert:'<path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ save:'<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>',
+ xls:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m8 13 4 5M12 13l-4 5"/>',
+ print:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+};
+const ico=(n,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]||''}</svg>`;
+const ini=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('');
+const avatar=p=>`<span class="av ${p.sexo==='H'?'H':'M'}">${esc(ini(p.nombre))}</span>`;
+const sexTag=s=>s==='H'?'<span class="tag h">Hombre</span>':'<span class="tag m">Mujer</span>';
+const TEMPS=['invierno','verano'];
+
+/* ---------- kits por puesto (con opción H/M) ---------- */
+const grupoDe=pu=>(DB.grupos&&DB.grupos[pu])||pu||'';
+const kitKey=p=>grupoDe(p.puesto);
+const porSexoG=g=>!!(DB.kitSexo&&DB.kitSexo[g]);
+const kitKeyP=p=>{const g=grupoDe(p.puesto);return porSexoG(g)?g+'|'+(p.sexo==='H'?'H':'M'):g};
+const kitLabel=k=>k.endsWith('|H')?k.slice(0,-2)+' · Hombres':k.endsWith('|M')?k.slice(0,-2)+' · Mujeres':k;
+const groupKeys=g=>porSexoG(g)?[g+'|H',g+'|M']:[g];
+const baseOf=k=>k.replace(/\|[HM]$/,'');
+function prendasTemp(t){return DB.prendas.filter(p=>p.activa!==false&&!p.eliminada&&(!t||p.temporadas.includes(t)))}
+function kitOf(key,t){return (DB.kits[t]||{})[key||'']||null}
+function req(p,t){
+  const kit=kitOf(kitKeyP(p),t)||{},aj=(p.ajustes||{})[t]||{},out={};
+  for(const pr of prendasTemp(t)){const q=(pr.id in aj)?aj[pr.id]:(kit[pr.id]||0);if(q>0)out[pr.id]=q}
+  return out;
+}
+function groupExists(g){return porSexoG(g)||TEMPS.some(t=>Object.keys(DB.kits[t]).some(k=>baseOf(k)===g))||DB.personas.some(p=>grupoDe(p.puesto)===g)}
+/* Ejecuta fn y recalcula las excepciones para que cada persona siga recibiendo exactamente lo mismo */
+function preservar(ps,fn){
+  const snap=ps.map(p=>({p,r:{invierno:req(p,'invierno'),verano:req(p,'verano')}}));
+  fn();
+  for(const{p,r}of snap)for(const t of TEMPS){const kit=kitOf(kitKeyP(p),t)||{},aj={};for(const pr of prendasTemp(t)){const w=r[t][pr.id]||0;if(w!==(kit[pr.id]||0))aj[pr.id]=w}p.ajustes[t]=aj}
+}
+function splitKit(g){for(const t of TEMPS){const b=DB.kits[t][g];DB.kits[t][g+'|H']={...(b||{})};DB.kits[t][g+'|M']={...(b||{})};delete DB.kits[t][g]}DB.kitSexo[g]=true}
+function unsplitKit(g){
+  const nH=DB.personas.filter(p=>p.activo&&grupoDe(p.puesto)===g&&p.sexo==='H').length,nM=DB.personas.filter(p=>p.activo&&grupoDe(p.puesto)===g&&p.sexo!=='H').length;
+  for(const t of TEMPS){const src=DB.kits[t][g+(nH>nM?'|H':'|M')]||DB.kits[t][g+'|H']||DB.kits[t][g+'|M']||{};if(Object.keys(src).length)DB.kits[t][g]={...src};delete DB.kits[t][g+'|H'];delete DB.kits[t][g+'|M']}
+  delete DB.kitSexo[g];
+}
+function toggleSexo(g,on){const ps=DB.personas.filter(p=>grupoDe(p.puesto)===g);preservar(ps,()=>on?splitKit(g):unsplitKit(g))}
+function reagrupar(pu,g){
+  const ps=DB.personas.filter(p=>(p.puesto||'')===pu);
+  const old=grupoDe(pu);const otros=DB.personas.some(p=>(p.puesto||'')!==pu&&grupoDe(p.puesto)===old);
+  const nuevo=!groupExists(g);
+  preservar(ps,()=>{
+    if(nuevo){if(porSexoG(old))DB.kitSexo[g]=true;for(const t of TEMPS)for(const s of porSexoG(old)?['|H','|M']:['']){const ko=DB.kits[t][old+s];if(ko&&Object.keys(ko).length)DB.kits[t][g+s]={...ko}}}
+    if(!otros&&old!==g){for(const t of TEMPS)for(const k of groupKeys(old))delete DB.kits[t][k];delete DB.kitSexo[old]}
+    if(g===pu)delete DB.grupos[pu];else DB.grupos[pu]=g;
+  });
+}
+function renombrarGrupo(old,n){
+  const reales=[...new Set(DB.personas.filter(p=>grupoDe(p.puesto)===old).map(p=>p.puesto||''))];
+  if(groupExists(n)){for(const pu of reales)reagrupar(pu,n);return}
+  for(const t of TEMPS)for(const k of groupKeys(old)){if(DB.kits[t][k]){DB.kits[t][n+k.slice(old.length)]=DB.kits[t][k];delete DB.kits[t][k]}}
+  if(porSexoG(old)){DB.kitSexo[n]=true;delete DB.kitSexo[old]}
+  for(const pu of reales){if(pu===n)delete DB.grupos[pu];else DB.grupos[pu]=n}
+  for(const pu in DB.grupos)if(DB.grupos[pu]===old)DB.grupos[pu]=n;
+}
+function sinKit(){const out=[];for(const t of TEMPS){const seen=new Set();for(const p of DB.personas){if(!p.activo)continue;const k=kitKeyP(p);if(seen.has(k))continue;seen.add(k);const kit=kitOf(k,t);if(!kit||!Object.keys(kit).length){if(!DB.personas.some(q=>q.activo&&kitKeyP(q)===k&&Object.values(q.ajustes[t]||{}).some(v=>v>0)))out.push({t,puesto:kitLabel(k)})}}}return out}
+
+/* ---------- migración ---------- */
+function migrate(){
+  DB.grupos=DB.grupos||{};
+  if(DB.kitModel!=='puesto'){const sinMov=!(DB.entregas||[]).length&&!Object.keys(DB.stock||{}).length;
+    if(sinMov){DB=JSON.parse(JSON.stringify(SEED));DB.grupos=DB.grupos||{};}
+    else{for(const t of TEMPS){const old=(DB.kits||{})[t]||{},cnt={},nk={};for(const p of DB.personas){const k=(p.area||'')+'||'+(p.puesto||'');cnt[k]=(cnt[k]||0)+1}
+      for(const k of Object.keys(old).sort((a,b)=>(cnt[b]||0)-(cnt[a]||0))){const pu=k.split('||')[1]||'';if(!nk[pu])nk[pu]=old[k]}DB.kits[t]=nk}}
+    DB.kitModel='puesto';}
+  DB.config=DB.config||{margen:0};if(DB.config.demo===undefined)DB.config.demo=false;
+  DB.stock=DB.stock||{};DB.movimientos=DB.movimientos||[];DB.entregas=DB.entregas||[];DB.pedidos=DB.pedidos||{};DB.config=DB.config||{margen:0};
+  DB.kits=DB.kits||{invierno:{},verano:{}};DB.kits.invierno=DB.kits.invierno||{};DB.kits.verano=DB.kits.verano||{};
+  DB.kitSexo=DB.kitSexo||{};
+  for(const p of DB.personas){p.talles=p.talles||{};p.ajustes=p.ajustes||{};p.ajustes.invierno=p.ajustes.invierno||{};p.ajustes.verano=p.ajustes.verano||{};}
+  reindex();
+}
+
+/* ---------- navegación ---------- */
+const TABS=[['resumen','Resumen'],['entregas','Entregas'],['inventario','Inventario'],['pedido','Pedido de compra'],['personal','Personal'],['prendas','Prendas'],['kits','Kits por puesto'],['datos','Datos y campañas']];
+let _lastTab=null;
+function render(){
+  fillDatalists();
+  const cs=$('#campSel');cs.innerHTML=DB.campanias.map(c=>`<option value="${c.id}" ${c.id===DB.campaniaActiva?'selected':''}>${esc(c.nombre)}</option>`).join('');
+  const nFalt=DB.personas.filter(p=>p.activo&&faltaTalles(p).length).length;
+  const R=calc();const pendP=DB.personas.filter(p=>p.activo&&sum((R.perP[p.id]||[]).map(i=>i.pend))>0).length;
+  const badge={personal:nFalt,entregas:pendP};
+  $('#tabs').innerHTML=TABS.map(([id,l])=>`<button class="${TAB===id?'on':''}" data-tab="${id}">${ico(id)}<span>${l}</span>${badge[id]?`<span class="n">${badge[id]}</span>`:''}</button>`).join('');
+  $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;render();window.scrollTo(0,0)});
+  const t=TABS.find(x=>x[0]===TAB);$('#pgTitle').innerHTML=ico(TAB)+esc(t?t[1]:'');
+  $('#sideInfo').textContent=`${DB.personas.filter(p=>p.activo).length} personas activas · ${prendasTemp().length} prendas`;
+  if(_lastTab!==TAB){const v=$('#view');v.style.animation='none';void v.offsetWidth;v.style.animation='';_lastTab=TAB}
+  ({resumen:vResumen,entregas:vEntregas,inventario:vInventario,pedido:vPedido,personal:vPersonal,prendas:vPrendas,kits:vKits,datos:vDatos})[TAB]();
+  setStatus();
+}
+$('#campSel').onchange=e=>{DB.campaniaActiva=e.target.value;save();render()};
+
+/* ================= RESUMEN ================= */
+function vResumen(){
+  const R=calc(),act=DB.personas.filter(p=>p.activo),keys=Object.keys(R.byKey);
+  const sinT=sum(R.sinTalle.map(x=>x.q));
+  const need=sum(keys.map(k=>R.byKey[k].need))+sinT,ent=sum(keys.map(k=>R.byKey[k].ent)),pend=sum(keys.map(k=>R.byKey[k].pend))+sinT;
+  const falt=sum(keys.map(k=>Math.max(0,R.byKey[k].pend-Math.max(0,stk(k)))));
+  const stockTot=sum(Object.values(DB.stock).filter(v=>v>0)),pctE=need?Math.round(ent/need*100):0;
+  const fT=act.filter(p=>faltaTalles(p).length),sk=sinKit(),neg=Object.entries(DB.stock).filter(([k,v])=>v<0),inact=DB.personas.filter(p=>!p.activo);
+  const comp=act.filter(p=>{const it=R.perP[p.id]||[];return it.length&&!sum(it.map(i=>i.pend))}).length;
+  const ar={};for(const p of act){const it=R.perP[p.id]||[];const a=ar[p.area||'(sin área)']||(ar[p.area||'(sin área)']={n:0,comp:0,parc:0,pend:0,u:0});a.n++;const q=sum(it.map(i=>i.q)),pn=sum(it.map(i=>i.pend));a.u+=pn;if(!q){}else if(!pn)a.comp++;else if(pn<q)a.parc++;else a.pend++;}
+  const pp={};for(const k of keys){const f=kparts(k).f;const o=pp[f]||(pp[f]={need:0,pend:0,ent:0,st:0,falt:0});const b=R.byKey[k];o.need+=b.need;o.pend+=b.pend;o.ent+=b.ent;o.st+=Math.max(0,stk(k));o.falt+=Math.max(0,b.pend-Math.max(0,stk(k)))}
+  for(const x of R.sinTalle){const o=pp[x.fid]||(pp[x.fid]={need:0,pend:0,ent:0,st:0,falt:0});o.need+=x.q;o.pend+=x.q;o.sinT=(o.sinT||0)+x.q}
+  const al=(cls,msg,go,lbl)=>`<div class="alert ${cls}">${ico('alert')}<span>${msg}</span><div class="sp"></div><button class="btn s" data-go="${go}">${lbl}</button></div>`;
+  $('#view').innerHTML=`
+  <p class="sub"><b>${esc(R.c.nombre)}</b> · temporada ${R.t}. Las cantidades salen del kit de cada puesto más las excepciones individuales.</p>
+  <div class="grid" style="grid-template-columns:auto 1fr;align-items:stretch;margin-bottom:18px">
+   <div class="card" style="margin:0;display:flex;align-items:center;gap:18px"><div class="ring" style="--p:${pctE}"><div><span><b>${pctE}%</b>entregado</span></div></div>
+     <div><div class="muted small">Personas con kit completo</div><div style="font-size:24px;font-weight:700">${comp} <span class="muted" style="font-size:14px">/ ${act.length}</span></div><div class="pbar" style="width:170px"><i style="width:${act.length?comp/act.length*100:0}%"></i></div></div></div>
+   <div class="kpis" style="margin:0;grid-template-columns:repeat(auto-fit,minmax(165px,1fr))">
+    <div class="kpi"><div class="ic">${ico('prendas')}</div><div><div class="l">Unidades a entregar</div><div class="v">${fmtN(need)}</div><div class="d">${act.length} personas</div></div></div>
+    <div class="kpi ok"><div class="ic">${ico('check')}</div><div><div class="l">Entregadas</div><div class="v">${fmtN(ent)}</div><div class="d">${fmtN(pend)} pendientes</div></div></div>
+    <div class="kpi gold"><div class="ic">${ico('inventario')}</div><div><div class="l">Stock disponible</div><div class="v">${fmtN(stockTot)}</div><div class="d">unidades en depósito</div></div></div>
+    <div class="kpi ${falt?'bad':'ok'}"><div class="ic">${ico('pedido')}</div><div><div class="l">Falta comprar</div><div class="v">${fmtN(falt)}</div><div class="d">por talle, descontando stock</div></div></div>
+   </div>
+  </div>
+  <div class="grid g2">
+   <div class="card"><h3>${ico('alert')} Para revisar</h3>
+    ${fT.length?al('bad',`<b>${fT.length}</b> personas con prendas de su kit sin talle cargado`,'per-falt','Completar'):''}
+    ${sinT?al('bad',`<b>${sinT}</b> unidades de esta campaña no se pueden pedir por falta de talle`,'per-falt','Ver'):''}
+    ${sk.length?al('warn',`Puestos sin kit: ${esc(sk.map(s=>s.puesto+' ('+s.t+')').join(', '))}`,'kits','Definir'):''}
+    ${neg.length?al('bad',`<b>${neg.length}</b> talles con stock negativo`,'inventario','Ver'):''}
+    ${inact.length?al('warn',`<b>${inact.length}</b> inactiva(s): ${inact.map(p=>esc(p.nombre)).join(', ')}`,'per-inact','Ver'):''}
+    ${!Object.keys(DB.stock).length?al('warn','Todavía no hay stock cargado: el pedido no descuenta nada','inventario','Cargar'):''}
+    ${!fileHandle?al('warn','Los datos están solo en este navegador','datos','Vincular archivo'):''}
+    ${!(fT.length||sk.length||neg.length||sinT)?`<div class="alert ok">${ico('check')}<span>Todo en orden.</span></div>`:''}
+   </div>
+   <div class="card"><h3>${ico('entregas')} Avance por área</h3><div class="tw"><table><thead><tr><th>Área</th><th class="n">Pers.</th><th class="n">Completas</th><th class="n">Unid. pend.</th><th style="width:30%">Avance</th></tr></thead><tbody>
+   ${Object.entries(ar).sort((a,b)=>a[0].localeCompare(b[0])).map(([a,o])=>{const tot=o.comp+o.parc+o.pend;const pc=tot?Math.round(o.comp/tot*100):0;return`<tr><td><b>${esc(a)}</b></td><td class="n">${o.n}</td><td class="n">${o.comp}</td><td class="n">${o.u}</td><td><div class="bar"><i style="width:${pc}%"></i></div></td></tr>`}).join('')}
+   </tbody></table></div></div>
+  </div>
+  <div class="card"><h3>${ico('prendas')} Cobertura por prenda <span class="muted small" style="font-weight:400;margin-left:auto"><i style="display:inline-block;width:10px;height:10px;background:var(--ok);border-radius:2px"></i> entregado &nbsp; <i style="display:inline-block;width:10px;height:10px;background:var(--lab);border-radius:2px"></i> cubierto con stock &nbsp; <i style="display:inline-block;width:10px;height:10px;background:#e9b9b5;border-radius:2px"></i> falta comprar &nbsp; <i style="display:inline-block;width:10px;height:10px;background:#cfc6bf;border-radius:2px"></i> sin talle</span></h3>
+  ${Object.entries(pp).sort((a,b)=>(PR[a[0]]?.nombre||'').localeCompare(PR[b[0]]?.nombre||'')).map(([f,o])=>{const tot=o.need||1,sT=o.sinT||0,cub=Math.max(0,o.pend-o.falt-sT);return `<div class="hbar"><div><b>${esc(PR[f]?.nombre||f)}</b><div class="muted small">${esc(PR[f]?.proveedor||'')}</div></div><div class="tr" title="Necesidad ${o.need} · entregado ${o.ent} · stock ${o.st} · falta comprar ${o.falt}${sT?' · sin talle '+sT:''}"><i style="width:${o.ent/tot*100}%;background:var(--ok)"></i><i style="width:${cub/tot*100}%;background:var(--lab)"></i><i style="width:${o.falt/tot*100}%;background:#e9b9b5"></i><i style="width:${sT/tot*100}%;background:#cfc6bf"></i></div><div class="n ${o.falt?'neg':'pos'}" style="text-align:right">${o.falt?'−'+o.falt:'✓'} <span class="muted small">/${o.need}</span></div></div>`}).join('')||'<div class="empty">Sin prendas en esta campaña</div>'}
+  </div>`;
+  $('#view').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;
+    if(g==='per-falt'){UI.per={...UI.per,falt:true,est:'act',q:''};TAB='personal'}
+    else if(g==='per-inact'){UI.per={...UI.per,falt:false,est:'inact',q:''};TAB='personal'}
+    else TAB=g;render()});
+}
+
+/* ================= ENTREGAS ================= */
+function vEntregas(){
+  const R=calc(),F=UI.ent;
+  let ps=DB.personas.filter(p=>p.activo);
+  const areas=uniq(ps.map(p=>p.area)),sucs=uniq(ps.map(p=>p.sucursal));
+  ps=ps.filter(p=>(!F.area||p.area===F.area)&&(!F.suc||p.sucursal===F.suc)&&(!F.q||nrm(p.nombre+' '+p.puesto).includes(nrm(F.q))));
+  ps=ps.filter(p=>{const it=R.perP[p.id]||[];const pn=sum(it.map(i=>i.pend)),q=sum(it.map(i=>i.q));if(F.est==='pend')return pn>0;if(F.est==='comp')return q>0&&pn===0;if(F.est==='nokit')return q===0;return true});
+  ps.sort((a,b)=>(a.area||'').localeCompare(b.area||'')||a.nombre.localeCompare(b.nombre));
+  const stockLeft={...DB.stock};
+  $('#view').innerHTML=`
+  <p class="sub"><b>${esc(R.c.nombre)}</b> · Tocá una prenda para entregarla, cambiar el talle o corregir la cantidad. Tocá el nombre para abrir la ficha.</p>
+  <div class="toolbar">
+    <input type="search" id="fQ" placeholder="Buscar persona o puesto…" value="${esc(F.q)}" style="width:250px">
+    <select id="fA">${opts(areas,F.area,'Todas las áreas')}</select>
+    <select id="fS">${opts(sucs,F.suc,'Todas las sucursales')}</select>
+    <div class="seg" id="fE">${[['pend','Pendientes'],['comp','Completas'],['all','Todas'],['nokit','Sin kit']].map(([v,l])=>`<button data-v="${v}" class="${F.est===v?'on':''}">${l}</button>`).join('')}</div>
+    <div class="sp"></div>
+    <span class="muted small">${ps.length} personas</span>
+    <button class="btn" id="bImpE">⬆ Importar entregas</button><button class="btn" id="bEntF">✓ Entregar todo a los filtrados</button>
+    <button class="btn" id="bPrint">${ico('print')} Planilla de entrega</button>
+    <button class="btn" id="bXlsE">${ico('xls')} Exportar</button>
+  </div>
+  <div class="legend"><span><i style="background:var(--ok)"></i>hay stock</span><span><i style="background:#e0a526"></i>sin stock suficiente</span><span><i style="border:1.5px dashed var(--bad)"></i>falta talle</span><span><i style="background:var(--ok-soft);border:1px solid #b9dcc5"></i>entregado</span></div>
+  <div class="plist">${ps.map(p=>{const it=R.perP[p.id]||[];const pn=sum(it.map(i=>i.pend)),q=sum(it.map(i=>i.q)),d=q-pn;
+    return `<div class="pcard ${q&&!pn?'done':''}"><div class="who" data-ficha="${p.id}" style="cursor:pointer">${avatar(p)}<div style="min-width:0"><div class="nm">${esc(p.nombre)}</div><div class="mt">${esc(p.area)} · ${esc(p.puesto)}</div>${q?`<div class="pbar"><i style="width:${d/q*100}%"></i></div>`:''}</div></div>
+    <div class="chips">${it.length?it.map(i=>{const pr=PR[i.fid];let cls='chip',lab=`<b>${esc(pr.nombre)}</b>`;
+      if(!i.k){cls+=' notalle';lab+=' · sin talle'}else{const{t,m}=kparts(i.k);lab+=` ${esc(t)}${m?' '+esc(m):''}`;
+        if(i.pend===0)cls+=' done';else{if(i.d>0)cls+=' part';const av=(stockLeft[i.k]||0);if(av<i.pend)cls+=' nostock';stockLeft[i.k]=av-i.pend}}
+      return `<span class="${cls}" data-p="${p.id}" data-f="${i.fid}">${i.k&&i.pend>0?'<span class="dot"></span>':''}${lab} <span class="muted">${i.d}/${i.q}</span></span>`}).join(''):'<span class="muted small">Sin prendas asignadas para esta temporada — revisá el kit de su puesto</span>'}</div>
+    <div>${pn>0?`<button class="btn s p" data-all="${p.id}">${ico('check')} Entregar todo</button>`:it.length?'<span class="tag ok">Completo</span>':''}</div></div>`}).join('')||'<div class="card empty">No hay personas con este filtro</div>'}</div>`;
+  const re=()=>vEntregas();
+  $('#fQ').oninput=e=>{F.q=e.target.value;clearTimeout(re._t);re._t=setTimeout(()=>{re();const i=$('#fQ');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)};
+  $('#fA').onchange=e=>{F.area=e.target.value;re()};$('#fS').onchange=e=>{F.suc=e.target.value;re()};
+  $('#fE').querySelectorAll('button').forEach(b=>b.onclick=()=>{F.est=b.dataset.v;re()});
+  $('#view').querySelectorAll('.chip[data-p]').forEach(c=>c.onclick=()=>dlgEntrega(c.dataset.p,c.dataset.f));
+  $('#view').querySelectorAll('[data-ficha]').forEach(c=>c.onclick=()=>dlgPersona(c.dataset.ficha));
+  $('#view').querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>entregarTodo(b.dataset.all));
+  $('#bPrint').onclick=()=>printPlanilla(ps,R);$('#bImpE').onclick=importEntregasU;$('#bEntF').onclick=()=>entregarFiltrados(ps);
+  $('#bXlsE').onclick=()=>exportEntregas();
+}
+const keyFor=(p,fid,talle,modelo)=>{const pr=PR[fid];return [fid,pr.porSexo?(p.sexo==='H'?'H':'M'):'U',nt(talle),pr.usaModelo?String(modelo||'').trim().replace(/\|/g,'/'):''].join('|')};
+function dlgEntrega(pid,fid){
+  const R=calc(),p=DB.personas.find(x=>x.id===pid),pr=PR[fid],t=R.t;
+  const i=(R.perP[pid]||[]).find(x=>x.fid===fid)||{q:0,d:0,pend:0,k:vkey(p,fid)};
+  const prev=DB.entregas.filter(e=>e.camp===R.c.id&&e.pid===pid&&e.fid===fid).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  const tal=p.talles[fid]||{},kitQ=(kitOf(kitKeyP(p),t)||{})[fid]||0;
+  const dl=`<datalist id="dlTE">${[...new Set([...tallesDe(fid),...(pr.usaModelo?[]:TALLES_BASE)])].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
+  modal(`${esc(pr.nombre)}`,`
+   <div class="who" style="margin-bottom:6px">${avatar(p)}<div><div class="nm">${esc(p.nombre)}</div><div class="mt">${esc(p.area)} · ${esc(p.puesto)} · ${sexoTxt(p.sexo)}</div></div></div>
+   <div class="sect">Le corresponde en ${esc(R.c.nombre)}</div>
+   <div class="fgrid" style="margin-bottom:4px"><label>Cantidad para esta persona<input type="number" id="eQ" min="0" value="${i.q}"><span class="muted" style="font-weight:400">Kit del puesto: ${kitQ}${i.q!==kitQ?' · <b style="color:var(--warn)">excepción</b>':''}</span></label>
+   <label>Entregado<input type="text" value="${i.d} de ${i.q}" disabled></label></div>
+   <div class="sect">Registrar entrega</div>
+   <div class="fgrid"><label>Talle<input type="text" id="eT" list="dlTE" value="${esc(tal.talle||'')}" placeholder="Ej.: M, 42…"></label>
+   ${pr.usaModelo?`<label>Modelo<input type="text" id="eM" list="dlModelo" value="${esc(tal.modelo||'')}"></label>`:''}
+   <label>Cantidad a entregar<input type="number" id="eC" min="1" value="${Math.max(1,i.pend)}"></label>
+   <label>Fecha<input type="date" id="eF" value="${hoy()}"></label></div>
+   <div id="eSt" class="small" style="margin:-4px 0 10px"></div>
+   <label class="toggle" style="margin-bottom:10px"><input type="checkbox" id="eUp" checked> Guardar este talle en la ficha de la persona</label>
+   <label class="small muted" style="display:block">Nota (opcional)<br><input type="text" id="eN" style="width:100%" placeholder="Ej.: cambio de talle, reposición por rotura…"></label>${dl}
+   ${prev.length?`<div class="sect">Entregas registradas · editables</div>${prev.map(e=>{const x=kparts(e.k);return `<div class="erow" data-e="${e.id}"><input type="date" value="${e.fecha}" data-ef style="width:auto"><div style="display:flex;gap:6px"><input type="text" value="${esc(x.t)}" data-et list="dlTE" style="width:90px" title="Talle">${pr.usaModelo?`<input type="text" value="${esc(x.m)}" data-em list="dlModelo" style="width:100px" title="Modelo">`:''}</div><input type="number" min="0" value="${e.cant}" data-ec title="Cantidad"><span class="muted small">${esc(e.nota||'')}</span><div style="display:flex;gap:4px"><button class="btn s" data-eg>${ico('save')}Guardar</button><button class="btn s d" data-an>Anular</button></div></div>`}).join('')}`:''}`,
+   `<button class="btn" data-close>Cerrar</button><button class="btn" id="eSave">Guardar sin entregar</button><button class="btn p" id="eOk">${ico('check')} Registrar entrega</button>`);
+  const curKey=()=>{const tv=nt($('#eT').value);return tv?keyFor(p,fid,tv,$('#eM')?.value):null};
+  const upd=()=>{const k=curKey();$('#eSt').innerHTML=k?`Stock de <b>${esc(vlabel(k))}</b>: <span class="${stk(k)>=(parseInt($('#eC').value)||0)?'pos':'neg'}">${stk(k)}</span>`:'<span class="neg">Indicá el talle</span>'};
+  ['#eT','#eC'].forEach(s=>$(s).oninput=upd);if($('#eM'))$('#eM').oninput=upd;upd();
+  const applyQty=()=>{const q=Math.max(0,parseInt($('#eQ').value)||0);if(q===kitQ)delete p.ajustes[t][fid];else p.ajustes[t][fid]=q};
+  const applyTalle=()=>{const tv=nt($('#eT').value);if($('#eUp').checked&&tv)p.talles[fid]={talle:tv,modelo:$('#eM')?$('#eM').value.trim():''}};
+  $('#eSave').onclick=()=>{applyQty();applyTalle();save('Cambios guardados');closeModal();render()};
+  $('#eOk').onclick=()=>{const k=curKey(),c=parseInt($('#eC').value)||0;if(!k)return alert('Indicá el talle');if(c<=0)return;
+    if(stk(k)<c&&!confirm(`Stock de ${vlabel(k)}: ${stk(k)}. Si registrás la entrega va a quedar negativo. ¿Seguir?`))return;
+    applyQty();applyTalle();regEntrega(R.c.id,p,fid,k,c,$('#eF').value||hoy(),$('#eN').value);save('Entrega registrada');closeModal();render()};
+  $('#modal').querySelectorAll('.erow').forEach(row=>{const id=row.dataset.e;
+    row.querySelector('[data-an]').onclick=()=>{if(!confirm('¿Anular esta entrega? La cantidad vuelve al stock.'))return;anularEntrega(id);save('Entrega anulada');closeModal();render()};
+    row.querySelector('[data-eg]').onclick=()=>{const tv=nt(row.querySelector('[data-et]').value),c=parseInt(row.querySelector('[data-ec]').value)||0;if(!tv)return alert('Indicá el talle');
+      if(c===0){if(!confirm('Cantidad 0: se anula la entrega. ¿Seguir?'))return;anularEntrega(id)}
+      else editEntrega(id,keyFor(p,fid,tv,row.querySelector('[data-em]')?.value),c,row.querySelector('[data-ef]').value);
+      save('Entrega corregida');closeModal();render()};
+  });
+}
+function regEntrega(cid,p,fid,k,cant,fecha,nota){DB.entregas.push({id:uid('e'),camp:cid,pid:p.id,pnom:p.nombre,fid,k,cant,fecha,nota:nota||''});addStock(k,-cant,'entrega',p.nombre+(nota?' · '+nota:''))}
+function anularEntrega(id){const e=DB.entregas.find(x=>x.id===id);if(!e)return;DB.entregas=DB.entregas.filter(x=>x.id!==id);const p=DB.personas.find(x=>x.id===e.pid);addStock(e.k,e.cant,'anulación entrega',p?p.nombre:(e.pnom||''))}
+function editEntrega(id,k,cant,fecha){const e=DB.entregas.find(x=>x.id===id);if(!e)return;const p=DB.personas.find(x=>x.id===e.pid);const nm=p?p.nombre:(e.pnom||'');
+  if(e.k!==k||e.cant!==cant){addStock(e.k,e.cant,'corrección entrega',nm+' (se revierte)');addStock(k,-cant,'corrección entrega',nm+' (nuevo talle/cantidad)')}
+  e.k=k;e.cant=cant;e.fecha=fecha||e.fecha;}
+function entregarTodo(pid){
+  const R=calc(),p=DB.personas.find(x=>x.id===pid),it=(R.perP[pid]||[]).filter(i=>i.pend>0);
+  const ok=it.filter(i=>i.k),noT=it.filter(i=>!i.k),neg=ok.filter(i=>stk(i.k)<i.pend);
+  let msg=`Registrar entrega a ${p.nombre}:\n\n`+ok.map(i=>`• ${vlabel(i.k)} × ${i.pend}`).join('\n');
+  if(noT.length)msg+=`\n\nNo se incluyen (sin talle): ${noT.map(i=>PR[i.fid].nombre).join(', ')}`;
+  if(neg.length)msg+=`\n\n⚠ Sin stock suficiente: ${neg.map(i=>vlabel(i.k)).join(', ')} (quedará negativo)`;
+  if(!ok.length)return alert('No hay prendas con talle cargado para entregar.');
+  if(!confirm(msg))return;
+  for(const i of ok)regEntrega(R.c.id,p,i.fid,i.k,i.pend,hoy(),'');
+  save('Entrega registrada');render();
+}
+
+/* ================= PERSONAL ================= */
+function vPersonal(){
+  const F=UI.per;let ps=DB.personas.slice();
+  const areas=uniq(ps.map(p=>p.area)),puestos=uniq(ps.map(p=>p.puesto)),sucs=uniq(ps.map(p=>p.sucursal));
+  ps=ps.filter(p=>(F.est==='all'||(F.est==='act'&&p.activo)||(F.est==='inact'&&!p.activo)||(F.est==='obs'&&p.obs))&&(!F.area||p.area===F.area)&&(!F.puesto||p.puesto===F.puesto)&&(!F.suc||p.sucursal===F.suc)&&(!F.q||nrm(p.nombre).includes(nrm(F.q))));
+  if(F.falt)ps=ps.filter(p=>p.activo&&faltaTalles(p).length);
+  ps.sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  const nH=ps.filter(p=>p.sexo==='H').length;
+  $('#view').innerHTML=`
+  <p class="sub">Editá datos, talles y excepciones desde la ficha (✎). El puesto se puede cambiar directo en la tabla: la persona pasa a recibir el kit del nuevo puesto. Si alguien se fue, conviene marcarlo inactivo para conservar su historial.</p>
+  <div class="toolbar">
+    <input type="search" id="fQ" placeholder="Buscar por nombre…" value="${esc(F.q)}" style="width:220px">
+    <select id="fA">${opts(areas,F.area,'Todas las áreas')}</select><select id="fP">${opts(puestos,F.puesto,'Todos los puestos')}</select><select id="fS">${opts(sucs,F.suc,'Todas las sucursales')}</select>
+    <select id="fE">${[['act','Activos'],['inact','Inactivos'],['obs','Con observaciones'],['all','Todos']].map(([v,l])=>`<option value="${v}" ${F.est===v?'selected':''}>${l}</option>`).join('')}</select>
+    <label class="toggle"><input type="checkbox" id="fF" ${F.falt?'checked':''}> Solo con talles faltantes</label>
+    <div class="sp"></div><span class="muted small">${ps.length} personas · <span class="tag h">${nH} H</span> <span class="tag m">${ps.length-nH} M</span></span>
+    <button class="btn" id="bImpP">⬆ Importar</button><button class="btn" id="bXlsP">${ico('xls')} Exportar</button><button class="btn p" id="bNew">${ico('plus')} Nueva persona</button>
+  </div>
+  <div class="tw"><table><thead><tr><th>Persona</th><th>Sexo</th><th>Área</th><th style="min-width:250px">Puesto</th><th>Kit que usa</th><th>Talles</th><th></th></tr></thead><tbody>
+  ${ps.map(p=>{const ft=p.activo?faltaTalles(p):[];const nEx=Object.keys(p.ajustes.invierno).length+Object.keys(p.ajustes.verano).length;return `<tr data-id="${p.id}" ${p.activo?'':'style="opacity:.55"'}><td><div class="who" data-ed style="cursor:pointer">${avatar(p)}<div><div class="nm">${esc(p.nombre)}${p.activo?'':' <span class="tag">inactivo</span>'}</div><div class="mt">${esc(p.empresa)} · ${esc(p.sucursal)}</div></div></div></td><td>${sexTag(p.sexo)}</td><td>${esc(p.area)}</td>
+  <td><input type="text" data-pu value="${esc(p.puesto)}" list="dlPuesto" style="width:100%"></td><td class="small">${esc(kitLabel(kitKeyP(p)))}${nEx?` <span class="tag warn" title="Tiene cantidades distintas al kit">${nEx} exc.</span>`:''}</td>
+  <td>${ft.length?`<span class="tag bad" title="${esc(ft.map(f=>PR[f]?.nombre).join(', '))}">Faltan ${ft.length}</span>`:`<span class="tag ok">${ico('check')}${Object.keys(p.talles).length}</span>`}</td>
+  <td style="white-space:nowrap"><button class="btn s ic" data-ed title="Editar ficha">${ico('edit')}</button> <button class="btn s ic d" data-del title="Eliminar">${ico('trash')}</button></td></tr>`}).join('')||'<tr><td colspan="7" class="empty">Sin resultados</td></tr>'}
+  </tbody></table></div>`;
+  const re=()=>vPersonal();
+  $('#fQ').oninput=e=>{F.q=e.target.value;clearTimeout(re._t);re._t=setTimeout(()=>{re();const i=$('#fQ');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)};
+  $('#fA').onchange=e=>{F.area=e.target.value;re()};$('#fP').onchange=e=>{F.puesto=e.target.value;re()};$('#fS').onchange=e=>{F.suc=e.target.value;re()};$('#fE').onchange=e=>{F.est=e.target.value;re()};$('#fF').onchange=e=>{F.falt=e.target.checked;re()};
+  $('#view').querySelectorAll('tr[data-id]').forEach(r=>{const id=r.dataset.id,p=DB.personas.find(x=>x.id===id);
+    r.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>dlgPersona(id));
+    r.querySelector('[data-del]').onclick=()=>eliminarPersona(p);
+    r.querySelector('[data-pu]').onchange=e=>{const v=e.target.value.trim();if(!v||v===p.puesto)return;cambiarPuesto(p,v);save(`${p.nombre}: ahora ${v} (kit ${kitLabel(kitKeyP(p))})`);render()};
+  });
+  $('#bNew').onclick=()=>dlgPersona(null);$('#bXlsP').onclick=exportPersonal;$('#bImpP').onclick=dlgImportU;
+}
+function cambiarPuesto(p,v){const g0=kitKeyP(p);p.puesto=v;if(kitKeyP(p)!==g0)p.ajustes={invierno:{},verano:{}}}
+function eliminarPersona(p){
+  const n=DB.entregas.filter(e=>e.pid===p.id).length;
+  if(!confirm(`¿Eliminar a ${p.nombre}?${n?`\n\nTiene ${n} entrega(s) registradas: quedan en el historial con su nombre.`:''}\n\nSi se fue de la empresa, también podés marcarla inactiva desde la ficha.`))return;
+  for(const e of DB.entregas)if(e.pid===p.id)e.pnom=p.nombre;
+  DB.personas=DB.personas.filter(x=>x.id!==p.id);save('Persona eliminada');closeModal();render();
+}
+function dlgPersona(id){
+  const isNew=!id;const p0=isNew?{id:uid('p'),empresa:'',nombre:'',sexo:'M',sucursal:(DB.personas[0]||{}).sucursal||'',area:'',puesto:'',activo:true,talles:{},ajustes:{invierno:{},verano:{}},obs:''}:DB.personas.find(x=>x.id===id);
+  const p=JSON.parse(JSON.stringify(p0));
+  const hist=DB.entregas.filter(e=>e.pid===p.id).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const body=()=>{
+    const kk=kitKeyP(p),ki=kitOf(kk,'invierno')||{},kv=kitOf(kk,'verano')||{};
+    const ri=req(p,'invierno'),rv=req(p,'verano');
+    const prs=DB.prendas.filter(x=>x.activa!==false&&!x.eliminada).sort((a,b)=>((ri[b.id]||rv[b.id])?1:0)-((ri[a.id]||rv[a.id])?1:0)||a.nombre.localeCompare(b.nombre));
+    return `<div class="sect">Datos</div><div class="fgrid">
+      <label>Apellido y nombre<input type="text" id="pN" value="${esc(p.nombre)}"></label>
+      <label>Empresa<input type="text" id="pE" value="${esc(p.empresa)}" list="dlEmp"><datalist id="dlEmp">${[...new Set(DB.personas.map(x=>x.empresa).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('')}</datalist></label>
+      <label>Sexo<select id="pX"><option value="M" ${p.sexo!=='H'?'selected':''}>Mujer</option><option value="H" ${p.sexo==='H'?'selected':''}>Hombre</option></select></label>
+      <label>Sucursal<input type="text" id="pS" value="${esc(p.sucursal)}" list="dlSuc"></label>
+      <label>Área<input type="text" id="pA" value="${esc(p.area)}" list="dlArea"></label>
+      <label>Puesto<input type="text" id="pP" value="${esc(p.puesto)}" list="dlPuesto"><span class="muted" style="font-weight:400">Kit: <b>${esc(kitLabel(kk)||'—')}</b></span></label>
+    </div>
+    <label class="toggle" style="margin-bottom:12px"><input type="checkbox" id="pAc" ${p.activo?'checked':''}> Activo</label>
+    <label class="small muted" style="display:block">Observaciones<br><textarea id="pO" rows="2" style="width:100%">${esc(p.obs)}</textarea></label>
+    <div class="sect">Talles y cantidades por temporada</div>
+    <p class="small muted" style="margin:0 0 8px">Las cantidades en gris salen del kit <b>${esc(kitLabel(kk)||'—')}</b>. Escribí un número solo si esta persona es una excepción (0 = no se le entrega). ${!Object.keys(ki).length&&!Object.keys(kv).length?'<span class="tag warn">Este puesto no tiene kit definido</span>':''}</p>
+    <table class="talles"><thead><tr><th>Prenda</th><th>Talle</th><th>Modelo</th><th class="n">Invierno</th><th class="n">Verano</th></tr></thead><tbody>
+    ${prs.map(pr=>{const t=p.talles[pr.id]||{},need=ri[pr.id]||rv[pr.id];const miss=need&&!nt(t.talle);
+      const qi=pr.temporadas.includes('invierno'),qv=pr.temporadas.includes('verano');
+      const cell=(tmp,k,on)=>on?`<input class="q" type="number" min="0" data-aj="${tmp}" data-f="${pr.id}" placeholder="${k[pr.id]||0}" value="${pr.id in p.ajustes[tmp]?p.ajustes[tmp][pr.id]:''}" ${pr.id in p.ajustes[tmp]?'style="background:var(--oro-soft);font-weight:700"':''}>`:'<span class="muted">—</span>';
+      return `<tr class="${need?'req':''}"><td>${esc(pr.nombre)} ${miss?'<span class="tag bad">falta talle</span>':''}</td>
+      <td><input type="text" data-t="${pr.id}" value="${esc(t.talle||'')}" list="dlt_${pr.id}" style="${miss?'border-color:var(--bad)':''}"><datalist id="dlt_${pr.id}">${[...new Set([...tallesDe(pr.id),...(pr.usaModelo?[]:TALLES_BASE)])].map(x=>`<option value="${esc(x)}">`).join('')}</datalist></td>
+      <td>${pr.usaModelo?`<input type="text" data-m="${pr.id}" value="${esc(t.modelo||'')}" list="dlModelo">`:''}</td>
+      <td class="n">${cell('invierno',ki,qi)}</td><td class="n">${cell('verano',kv,qv)}</td></tr>`}).join('')}
+    </tbody></table>
+    ${hist.length?`<div class="sect">Historial de entregas</div><table>${hist.map(e=>`<tr><td>${fmtF(e.fecha)}</td><td>${esc(camp(e.camp)?.nombre||'')}</td><td>${esc(vlabel(e.k))}</td><td class="n">× ${e.cant}</td><td class="muted small">${esc(e.nota||'')}</td></tr>`).join('')}</table>`:''}`};
+  const collect=()=>{
+    p.nombre=$('#pN').value.trim().toUpperCase();p.empresa=$('#pE').value.trim();p.sexo=$('#pX').value;p.sucursal=$('#pS').value.trim();p.area=$('#pA').value.trim();p.activo=$('#pAc').checked;p.obs=$('#pO').value.trim();
+    $('#modal').querySelectorAll('[data-t]').forEach(i=>{const f=i.dataset.t,v=nt(i.value),m=$(`#modal [data-m="${f}"]`);if(v)p.talles[f]={talle:v,modelo:m?m.value.trim():''};else delete p.talles[f]});
+    $('#modal').querySelectorAll('[data-aj]').forEach(i=>{const t=i.dataset.aj,f=i.dataset.f;if(i.value==='')delete p.ajustes[t][f];else p.ajustes[t][f]=Math.max(0,parseInt(i.value)||0)});
+  };
+  modal(isNew?'Nueva persona':esc(p.nombre),body(),`${!isNew?`<button class="btn d" id="pDel" style="margin-right:auto">${ico('trash')} Eliminar</button>`:''}<button class="btn" data-close>Cancelar</button><button class="btn p" id="pOk">${ico('save')} Guardar</button>`);
+  const redraw=()=>{const sc=$('#modal .mb').scrollTop;$('#modal .mb').innerHTML=body();rebind();$('#modal .mb').scrollTop=sc};
+  const rebind=()=>{
+    $('#pP').onchange=()=>{collect();const g0=kitKeyP(p);p.puesto=$('#pP').value.trim();if(kitKeyP(p)!==g0&&(Object.keys(p.ajustes.invierno).length||Object.keys(p.ajustes.verano).length)){p.ajustes={invierno:{},verano:{}};toast('Cambió de kit: se borraron sus excepciones')}redraw()};
+    $('#pX').onchange=()=>{collect();redraw()};
+  };rebind();
+  $('#pOk').onclick=()=>{collect();p.puesto=$('#pP').value.trim();if(!p.nombre)return alert('Falta el nombre');
+    if(isNew)DB.personas.push(p);else Object.assign(p0,p);save('Persona guardada');closeModal();render()};
+  if($('#pDel'))$('#pDel').onclick=()=>eliminarPersona(p0);
+}
+
+/* ================= PRENDAS ================= */
+function usoPrenda(fid){
+  let pers=0;for(const p of DB.personas){if(!p.activo)continue;if(req(p,'invierno')[fid]||req(p,'verano')[fid])pers++}
+  const st=sum(Object.entries(DB.stock).filter(([k])=>kparts(k).f===fid).map(([,v])=>Math.max(0,v)));
+  const kits=new Set();for(const t of TEMPS)for(const k in DB.kits[t])if(DB.kits[t][k][fid])kits.add(baseOf(k));
+  const ent=DB.entregas.filter(e=>e.fid===fid).length;
+  return{pers,st,kits:kits.size,ent};
+}
+function vPrendas(){
+  const F=UI.pr=UI.pr||{q:'',t:'',off:false};
+  let prs=DB.prendas.filter(p=>!p.eliminada&&(F.off||p.activa!==false)&&(!F.t||p.temporadas.includes(F.t))&&(!F.q||nrm(p.nombre+' '+p.proveedor).includes(nrm(F.q))));
+  prs.sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  $('#view').innerHTML=`
+  <p class="sub">Catálogo de ropa de trabajo y EPP. Desde acá agregás, editás o eliminás prendas. Las que se compran distinto para hombre y mujer van marcadas “Por sexo” (se stockean y piden por separado).</p>
+  <div class="toolbar"><input type="search" id="fQ" placeholder="Buscar prenda o proveedor…" value="${esc(F.q)}" style="width:250px">
+   <div class="seg" id="fT">${[['','Todas'],['invierno','Invierno'],['verano','Verano']].map(([v,l])=>`<button data-v="${v}" class="${F.t===v?'on':''}">${l}</button>`).join('')}</div>
+   <label class="toggle"><input type="checkbox" id="fOff" ${F.off?'checked':''}> Mostrar inactivas</label>
+   <div class="sp"></div><span class="muted small">${prs.length} prendas</span><button class="btn p" id="pNew">${ico('plus')} Nueva prenda</button></div>
+  <div class="pgrid">${prs.map(p=>{const u=usoPrenda(p.id);return `<div class="pcat ${p.activa===false?'off':''}">
+   <div class="top"><div class="ico">${ico(p.categoria==='EPP'?'epp':'prendas')}</div><div style="min-width:0"><div class="ti">${esc(p.nombre)}</div><div class="pv">${esc(p.proveedor||'Sin proveedor')}</div></div></div>
+   <div class="tags">${p.temporadas.includes('invierno')?'<span class="tag inv">Invierno</span>':''}${p.temporadas.includes('verano')?'<span class="tag ver">Verano</span>':''}${p.porSexo?'<span class="tag b">Por sexo H/M</span>':''}${p.usaModelo?'<span class="tag">Con modelo</span>':''}${p.categoria&&p.categoria!=='Prenda'?`<span class="tag warn">${esc(p.categoria)}</span>`:''}${p.activa===false?'<span class="tag">Inactiva</span>':''}</div>
+   <div class="stats"><div><b>${u.pers}</b>personas</div><div><b>${u.kits}</b>kits</div><div><b>${u.st}</b>en stock</div></div>
+   <div class="acts"><button class="btn s" data-pe="${p.id}">${ico('edit')} Editar</button><button class="btn s d ic" data-pd="${p.id}" title="Eliminar">${ico('trash')}</button></div></div>`}).join('')||'<div class="card empty">Sin prendas con este filtro</div>'}</div>`;
+  $('#fQ').oninput=e=>{F.q=e.target.value;clearTimeout(vPrendas._t);vPrendas._t=setTimeout(()=>{vPrendas();const i=$('#fQ');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)};
+  $('#fT').querySelectorAll('button').forEach(b=>b.onclick=()=>{F.t=b.dataset.v;vPrendas()});
+  $('#fOff').onchange=e=>{F.off=e.target.checked;vPrendas()};
+  $('#pNew').onclick=()=>dlgPrenda(null);
+  $('#view').querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>dlgPrenda(b.dataset.pe));
+  $('#view').querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>eliminarPrenda(b.dataset.pd));
+}
+function dlgPrenda(id){
+  const isNew=!id,p0=isNew?{nombre:'',categoria:'Prenda',proveedor:'',temporadas:['invierno','verano'],porSexo:false,usaModelo:false,activa:true,tallesLista:[]}:PR[id];
+  const u=isNew?null:usoPrenda(id);
+  modal(isNew?'Nueva prenda':esc(p0.nombre),`
+   <div class="fgrid"><label>Nombre<input type="text" id="qN" value="${esc(p0.nombre)}" placeholder="Ej.: Campera softshell"></label>
+   <label>Categoría<input type="text" id="qC" value="${esc(p0.categoria||'Prenda')}" list="dlCat"><datalist id="dlCat"><option value="Prenda"><option value="EPP"><option value="Accesorio"></datalist></label>
+   <label>Proveedor<input type="text" id="qP" value="${esc(p0.proveedor||'')}" list="dlProv"></label></div>
+   <div class="sect">Temporadas en que se entrega</div>
+   <div style="display:flex;gap:22px;flex-wrap:wrap"><label class="toggle"><input type="checkbox" id="qI" ${p0.temporadas.includes('invierno')?'checked':''}> Invierno</label><label class="toggle"><input type="checkbox" id="qV" ${p0.temporadas.includes('verano')?'checked':''}> Verano</label></div>
+   <div class="sect">Cómo se compra y se stockea</div>
+   <div style="display:flex;flex-direction:column;gap:10px"><label class="toggle"><input type="checkbox" id="qS" ${p0.porSexo?'checked':''}> Por sexo — se compra distinto para hombre y mujer (ej. chombas, camisas, gabardina)</label>
+   <label class="toggle"><input type="checkbox" id="qM" ${p0.usaModelo?'checked':''}> Además del talle importa el modelo (ej. calzado Soul / Bound / Tracer)</label>
+   <label class="toggle"><input type="checkbox" id="qA" ${p0.activa!==false?'checked':''}> Activa (aparece en kits, pedidos y entregas)</label></div>
+   <div class="sect">Talles habituales</div>
+   <input type="text" id="qL" style="width:100%" value="${esc((p0.tallesLista||[]).join(', '))}" placeholder="Ej.: XS, S, M, L, XL, 2XL  ó  36, 38, 40…">
+   <p class="small muted" style="margin:6px 0 0">Separados por coma. Se sugieren al cargar talles y en el inventario. Ya usados en fichas: ${isNew?'—':esc(tallesDe(id).join(', ')||'—')}</p>
+   ${u?`<div class="sect">Uso actual</div><div class="small">${u.pers} personas la reciben · está en ${u.kits} kits · ${u.st} unidades en stock · ${u.ent} entregas registradas</div>`:''}`,
+   `${!isNew?`<button class="btn d" id="qDel" style="margin-right:auto">${ico('trash')} Eliminar</button>`:''}<button class="btn" data-close>Cancelar</button><button class="btn p" id="qOk">${ico('save')} Guardar</button>`,true);
+  $('#qOk').onclick=()=>{const n=$('#qN').value.trim();if(!n)return alert('Falta el nombre');
+    const temps=[...($('#qI').checked?['invierno']:[]),...($('#qV').checked?['verano']:[])];if(!temps.length)return alert('Elegí al menos una temporada');
+    const ps=$('#qS').checked,um=$('#qM').checked;
+    if(!isNew&&(ps!==!!p0.porSexo||um!==!!p0.usaModelo)&&Object.keys(DB.stock).some(k=>kparts(k).f===id)&&!confirm('Esta prenda ya tiene stock cargado. Si cambiás “Por sexo” o “Modelo”, el stock existente queda con la clave anterior y vas a tener que reacomodarlo en Inventario. ¿Seguir?'))return;
+    const lista=$('#qL').value.split(',').map(nt).filter(Boolean);
+    const data={nombre:n,categoria:$('#qC').value.trim()||'Prenda',proveedor:$('#qP').value.trim(),temporadas:temps,porSexo:ps,usaModelo:um,activa:$('#qA').checked,tallesLista:lista};
+    if(isNew){const nid=nrm(n).replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')+'_'+Date.now().toString(36).slice(-3);DB.prendas.push({id:nid,...data});}
+    else Object.assign(p0,data);
+    reindex();save(isNew?'Prenda agregada: sumala a los kits en “Kits por puesto”':'Prenda actualizada');closeModal();render()};
+  if($('#qDel'))$('#qDel').onclick=()=>eliminarPrenda(id);
+}
+function eliminarPrenda(id){
+  const p=PR[id],u=usoPrenda(id);
+  if(u.ent||u.st){if(!confirm(`“${p.nombre}” tiene ${u.ent} entregas y ${u.st} unidades en stock.\nSe va a quitar del catálogo, de los kits y de las fichas, pero el historial de entregas y movimientos se conserva.\n¿Seguir?`))return;
+    p.activa=false;p.eliminada=true;}
+  else{if(!confirm(`¿Eliminar “${p.nombre}”? Se quita de ${u.kits} kits y de las fichas de las personas.`))return;DB.prendas=DB.prendas.filter(x=>x.id!==id);}
+  for(const t of TEMPS)for(const k in DB.kits[t])delete DB.kits[t][k][id];
+  for(const q of DB.personas){delete q.talles[id];delete q.ajustes.invierno[id];delete q.ajustes.verano[id]}
+  reindex();save('Prenda eliminada');closeModal();render();
+}
+
+/* ================= KITS POR PUESTO ================= */
+function vKits(){
+  const t=UI.kitTemp,prs=prendasTemp(t);
+  const G={};const gi=g=>G[g]||(G[g]={n:0,nH:0,nM:0,reales:new Set(),exc:{}});
+  for(const p of DB.personas){if(!p.activo)continue;const g=grupoDe(p.puesto);const o=gi(g);o.n++;p.sexo==='H'?o.nH++:o.nM++;o.reales.add(p.puesto);if(Object.keys(p.ajustes[t]||{}).length){const k=kitKeyP(p);o.exc[k]=(o.exc[k]||0)+1}}
+  for(const tt of TEMPS)for(const k in DB.kits[tt])gi(baseOf(k));
+  const gl=Object.keys(G).sort((a,b)=>a.localeCompare(b));
+  const allKeys=gl.flatMap(groupKeys);
+  const row=(k,label,n,sub)=>{const kit=DB.kits[t][k]||{};const empty=!Object.keys(kit).length;const ex=G[baseOf(k)].exc[k]||0;
+    return `<tr class="${sub?'sub':''}"><td class="l">${label} ${empty&&n?'<span class="tag warn">sin kit</span>':''}</td><td class="n muted">${n||'—'}</td><td class="n">${ex?`<a href="#" data-exc="${esc(k)}" style="color:var(--warn);font-weight:700">${ex}</a>`:''}</td>${prs.map(p=>`<td><input type="number" min="0" data-k="${esc(k)}" data-f="${p.id}" value="${kit[p.id]||''}" class="${kit[p.id]?'has':''}"></td>`).join('')}
+    <td><select data-copy="${esc(k)}" style="max-width:170px"><option value="">—</option>${allKeys.filter(x=>x!==k&&Object.keys(DB.kits[t][x]||{}).length).map(x=>`<option value="${esc(x)}">${esc(kitLabel(x))}</option>`).join('')}</select></td></tr>`};
+  $('#view').innerHTML=`
+  <p class="sub">Qué prendas y cuántas recibe cada puesto por temporada. Con <b>H/M</b> un puesto tiene un kit para hombres y otro para mujeres (por ejemplo, sweater para ellos y campera de hilo para ellas). Las excepciones de cada persona se cargan en su ficha; la columna “Exc.” muestra cuántas hay.</p>
+  <div class="toolbar"><div class="seg" id="kT"><button data-v="invierno" class="${t==='invierno'?'on':''}">Invierno</button><button data-v="verano" class="${t==='verano'?'on':''}">Verano</button></div>
+  <button class="btn" id="kAdd">${ico('plus')} Agregar puesto</button><div class="sp"></div><button class="btn" id="kImp">⬆ Importar kits</button><button class="btn" id="kXls">${ico('xls')} Exportar kits</button></div>
+  <div class="kitw"><table><thead><tr><th class="l h">Puesto de uniforme</th><th class="h n">Pers.</th><th class="h n" title="Personas con excepciones">Exc.</th>${prs.map(p=>`<th title="${esc(p.nombre)}">${esc(p.nombre)}</th>`).join('')}<th class="h">Copiar de…</th></tr></thead><tbody>
+  ${gl.map(g=>{const o=G[g],sx=porSexoG(g);
+    const head=`<b>${esc(g||'(sin puesto)')}</b> ${o.reales.size>1?`<span class="tag b" title="${esc([...o.reales].join(', '))}">${o.reales.size} puestos</span>`:''} <label class="toggle" title="Kit distinto para hombres y mujeres" style="margin-left:6px"><input type="checkbox" data-sx="${esc(g)}" ${sx?'checked':''}>H/M</label> <button class="btn s g ic" data-ren="${esc(g)}" title="Renombrar">${ico('edit')}</button>`;
+    if(!sx)return row(g,head,o.n,false).replace('<tr class="">','<tr class="grpH">');
+    return `<tr class="grpH"><td class="l">${head}</td><td class="n muted">${o.n}</td><td colspan="${prs.length+2}"></td></tr>`+row(g+'|H','<span class="tag h">Hombres</span>',o.nH,true)+row(g+'|M','<span class="tag m">Mujeres</span>',o.nM,true)}).join('')}
+  </tbody></table></div>
+  <div class="card" style="margin-top:18px"><div class="toolbar" style="margin-bottom:6px"><h3 style="margin:0">${ico('kits')} Agrupación de puestos</h3><div class="sp"></div><input type="search" id="gQ" placeholder="Buscar puesto…" value="${esc(UI.gq||'')}"></div>
+  <p class="small muted" style="margin:0 0 10px">Cada puesto real (el de la ficha) usa el kit de un <b>puesto de uniforme</b>. Para unificar, escribí o elegí el mismo puesto de uniforme. Al moverlo, cada persona conserva lo que venía recibiendo; las diferencias quedan como excepción y las limpiás desde “Exc.”.</p>
+  <div class="tw" style="max-height:420px"><table><thead><tr><th>Puesto real</th><th class="n">Personas</th><th>Áreas</th><th>Puesto de uniforme (kit)</th></tr></thead><tbody>
+  ${(()=>{const m={};for(const p of DB.personas){if(!p.activo)continue;const o=m[p.puesto||'']=m[p.puesto||'']||{n:0,a:new Set()};o.n++;o.a.add(p.area)}return Object.keys(m).filter(pu=>!UI.gq||nrm(pu+' '+grupoDe(pu)).includes(nrm(UI.gq))).sort((a,b)=>grupoDe(a).localeCompare(grupoDe(b))||a.localeCompare(b)).map(pu=>`<tr><td>${esc(pu||'(sin puesto)')}</td><td class="n">${m[pu].n}</td><td class="small muted">${esc([...m[pu].a].join(', '))}</td><td><input type="text" data-gp="${esc(pu)}" value="${esc(grupoDe(pu))}" list="dlGrp" style="width:270px;${grupoDe(pu)!==pu?'font-weight:700;color:var(--bordo)':''}"></td></tr>`).join('')})()}
+  </tbody></table></div><datalist id="dlGrp">${gl.map(k=>`<option value="${esc(k)}">`).join('')}</datalist></div>`;
+  $('#kT').querySelectorAll('button').forEach(b=>b.onclick=()=>{UI.kitTemp=b.dataset.v;vKits()});
+  $('#view').querySelectorAll('.kitw input[data-k]').forEach(i=>i.onchange=()=>{const k=i.dataset.k,f=i.dataset.f,v=Math.max(0,parseInt(i.value)||0);const kit=DB.kits[t][k]=DB.kits[t][k]||{};if(v)kit[f]=v;else delete kit[f];i.classList.toggle('has',!!v);save()});
+  $('#view').querySelectorAll('[data-copy]').forEach(s=>s.onchange=()=>{if(!s.value)return;if(!confirm(`¿Reemplazar el kit de ${kitLabel(s.dataset.copy)} por el de ${kitLabel(s.value)}?`)){s.value='';return}DB.kits[t][s.dataset.copy]={...DB.kits[t][s.value]};save('Kit copiado');vKits()});
+  $('#view').querySelectorAll('[data-sx]').forEach(c=>c.onchange=()=>{const g=c.dataset.sx;
+    if(!confirm(c.checked?`“${g}” va a tener un kit para hombres y otro para mujeres (arrancan iguales al actual). ¿Seguir?`:`“${g}” vuelve a un solo kit (se toma el del sexo con más personas; las diferencias quedan como excepción). ¿Seguir?`)){c.checked=!c.checked;return}
+    toggleSexo(g,c.checked);save(c.checked?'Kit separado H/M: ajustá cada fila':'Kit unificado');vKits()});
+  $('#kAdd').onclick=()=>{modal('Agregar puesto de uniforme',`<div class="fgrid"><label>Puesto<input type="text" id="nP" list="dlPuesto"></label></div><label class="toggle"><input type="checkbox" id="nS"> Kit distinto para hombres y mujeres</label><p class="small muted">Sirve para dejar armado el kit de un puesto nuevo antes de que ingrese la persona.</p>`,`<button class="btn" data-close>Cancelar</button><button class="btn p" id="nOk">Agregar</button>`,true);
+    $('#nOk').onclick=()=>{const pu=$('#nP').value.trim();if(!pu)return;if($('#nS').checked)DB.kitSexo[pu]=true;for(const tt of TEMPS)for(const k of groupKeys(pu))DB.kits[tt][k]=DB.kits[tt][k]||{};closeModal();save();vKits();toast('Agregado: cargá las cantidades en la fila')}};
+  $('#gQ').oninput=e=>{UI.gq=e.target.value;clearTimeout(vKits._g);vKits._g=setTimeout(()=>{vKits();const i=$('#gQ');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)};
+  $('#view').querySelectorAll('[data-gp]').forEach(i=>i.onchange=()=>{const pu=i.dataset.gp,g=i.value.trim()||pu;if(g===grupoDe(pu))return;
+    if(!confirm(`“${pu}” va a usar el kit de “${g}”${groupExists(g)?'':' (puesto de uniforme nuevo: arranca con el kit actual)'}.\nLas personas conservan lo que venían recibiendo; las diferencias quedan como excepción. ¿Seguir?`)){i.value=grupoDe(pu);return}
+    reagrupar(pu,g);save('Puesto reagrupado');vKits()});
+  $('#view').querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>{const old=b.dataset.ren;const n=(prompt('Nuevo nombre para el puesto de uniforme',old)||'').trim();if(!n||n===old)return;
+    if(groupExists(n)&&!confirm(`“${n}” ya existe: se van a unificar los dos. ¿Seguir?`))return;
+    renombrarGrupo(old,n);save('Puesto renombrado');vKits()});
+  $('#view').querySelectorAll('[data-exc]').forEach(a=>a.onclick=e=>{e.preventDefault();dlgExcepciones(a.dataset.exc,t)});
+  $('#kXls').onclick=exportKits;$('#kImp').onclick=importKitsU;
+}
+function dlgExcepciones(key,t){
+  const kit=DB.kits[t][key]||{};const ps=DB.personas.filter(p=>p.activo&&kitKeyP(p)===key&&Object.keys(p.ajustes[t]||{}).length);
+  modal(`Excepciones · ${esc(kitLabel(key))} · ${t}`,`<p class="small muted" style="margin-top:0">Lo que estas personas reciben distinto al kit. Para cambiarlo, abrí la ficha.</p><table><thead><tr><th>Persona</th><th>Puesto · Área</th><th>Diferencia con el kit</th><th></th></tr></thead><tbody>${ps.map(p=>`<tr><td><div class="who">${avatar(p)}<b>${esc(p.nombre)}</b></div></td><td class="small">${esc(p.puesto)}<br><span class="muted">${esc(p.area)}</span></td><td class="small">${Object.entries(p.ajustes[t]).map(([f,q])=>`${esc(PR[f]?.nombre||f)}: ${kit[f]||0} → <b>${q}</b>`).join('<br>')}</td><td><button class="btn s" data-op="${p.id}">Ficha</button></td></tr>`).join('')}</tbody></table>`,`${ps.length?'<button class="btn d" id="exClr" style="margin-right:auto">Aplicar el kit a todos (borrar estas excepciones)</button>':''}<button class="btn" data-close>Cerrar</button>`);
+  if($('#exClr'))$('#exClr').onclick=()=>{if(!confirm(`Las ${ps.length} personas pasan a recibir exactamente el kit de ${kitLabel(key)} en ${t}. ¿Seguir?`))return;for(const p of ps)p.ajustes[t]={};save('Excepciones borradas');closeModal();render()};
+  $('#modal').querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>dlgPersona(b.dataset.op));
+}
+
+/* ---------- persistencia ---------- */
+function load(){
+  try{const s=localStorage.getItem(LS_KEY);if(s){DB=JSON.parse(s);}}catch(e){}
+  if(!DB) DB=JSON.parse(JSON.stringify(SEED));
+  migrate(); reindex();
+}
+function reindex(){PR={};for(const p of DB.prendas)PR[p.id]=p;}
+function save(msg){
+  DB.savedAt=new Date().toISOString();
+  try{localStorage.setItem(LS_KEY,JSON.stringify(DB));}catch(e){alert('No se pudo guardar en el navegador: '+e.message)}
+  dirtyFile=true; scheduleFile(); setStatus(); if(msg)toast(msg);
+}
+let _ft;function scheduleFile(){if(!fileHandle)return;clearTimeout(_ft);_ft=setTimeout(writeFile,1200)}
+async function writeFile(){
+  if(!fileHandle){return}
+  try{
+    if((await fileHandle.queryPermission({mode:'readwrite'}))!=='granted'){setStatus();return}
+    const w=await fileHandle.createWritable();await w.write(JSON.stringify(DB,null,1));await w.close();dirtyFile=false;setStatus();
+  }catch(e){console.warn(e);setStatus('Error al guardar archivo')}
+}
+function setStatus(err){
+  const el=$('#saveStatus');
+  if(DB.config&&DB.config.demo){el.textContent='Modo demo · no se guarda en archivo';el.className='status warn';return}
+  if(err){el.textContent=err;el.className='status warn';return}
+  if(fileHandle){el.textContent=dirtyFile?'Guardando…':'Archivo: '+fileHandle.name+' ✓';el.className='status'+(dirtyFile?' warn':'');}
+  else{el.textContent='Sin archivo vinculado · solo en este navegador';el.className='status warn';}
+}
+/* IndexedDB para recordar el archivo vinculado */
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('fmakit_unif',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbSet(k,v){try{const d=await idb();d.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}
+async function idbGet(k){try{const d=await idb();return await new Promise(r=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
+const FTYPES=[{description:'Datos de uniformes (JSON)',accept:{'application/json':['.json']}}];
+async function linkNewFile(){
+  if(DB.config.demo)return alert('Estás en modo demo. Primero tocá “Usar con mi empresa”.');
+  if(!window.showSaveFilePicker)return alert('Este navegador no permite vincular archivos. Usá Chrome o Edge, o descargá copias con “Descargar copia”.');
+  try{fileHandle=await showSaveFilePicker({suggestedName:'Uniformes_datos_'+String(DB.config.empresa||'empresa').replace(/[^A-Za-z0-9]+/g,'_')+'.json',types:FTYPES});await idbSet(KITNS+'_fh',fileHandle);dirtyFile=true;await writeFile();toast('Archivo vinculado: '+fileHandle.name);render()}catch(e){if(e.name!=='AbortError')alert(e.message)}
+}
+async function openFile(){
+  if(!window.showOpenFilePicker)return alert('Este navegador no permite abrir archivos así. Usá “Importar copia”.');
+  try{const[h]=await showOpenFilePicker({types:FTYPES});const txt=await (await h.getFile()).text();const d=JSON.parse(txt);if(!d.personas||!d.prendas)throw new Error('El archivo no tiene el formato esperado');
+    if((await h.requestPermission({mode:'readwrite'}))!=='granted')throw new Error('Sin permiso de escritura');
+    DB=d;migrate();reindex();fileHandle=h;await idbSet(KITNS+'_fh',h);localStorage.setItem(LS_KEY,JSON.stringify(DB));dirtyFile=false;setStatus();toast('Datos cargados de '+h.name);render();
+  }catch(e){if(e.name!=='AbortError')alert(e.message)}
+}
+async function reconnect(h){
+  try{
+    if((await h.requestPermission({mode:'readwrite'}))!=='granted')return;
+    const txt=await (await h.getFile()).text();let d=null;try{d=JSON.parse(txt)}catch(e){}
+    fileHandle=h;
+    if(d&&d.personas&&(!DB.savedAt||(d.savedAt||'')>=DB.savedAt)){DB=d;migrate();reindex();localStorage.setItem(LS_KEY,JSON.stringify(DB));dirtyFile=false;toast('Datos actualizados desde '+h.name)}
+    else{dirtyFile=true;await writeFile();toast('Este navegador tenía cambios más nuevos: se guardaron en '+h.name)}
+    setStatus();render();
+  }catch(e){alert(e.message)}
+}
+$('#btnFile').onclick=async()=>{
+  if(fileHandle){if((await fileHandle.queryPermission({mode:'readwrite'}))!=='granted'){await reconnect(fileHandle);return}dirtyFile=true;await writeFile();toast('Guardado en '+fileHandle.name);return}
+  const h=await idbGet(KITNS+'_fh');if(h){await reconnect(h);return}
+  TAB='datos';render();toast('Vinculá un archivo de datos en la carpeta de red');
+};
+function download(name,content,type){const b=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+
+/* ---------- modelo ---------- */
+const camp=id=>DB.campanias.find(c=>c.id===(id||DB.campaniaActiva))||DB.campanias[0];
+function vkey(p,fid){
+  const pr=PR[fid],t=p.talles?.[fid];if(!pr||!t||!nt(t.talle))return null;
+  return [fid,pr.porSexo?(p.sexo||'?'):'U',nt(t.talle),pr.usaModelo?String(t.modelo||'').trim().replace(/\|/g,'/'):''].join('|');
+}
+function kparts(k){const[f,s,t,m]=k.split('|');return{f,s,t,m}}
+function vlabel(k,withName=true){const{f,s,t,m}=kparts(k);const a=[];if(withName)a.push(PR[f]?.nombre||f);if(s!=='U')a.push(s==='M'?'Mujer':s==='H'?'Hombre':s);a.push(t);if(m)a.push(m);return a.join(' · ')}
+function calc(cid){
+  const c=camp(cid),t=c.temporada,ent={};
+  for(const e of DB.entregas)if(e.camp===c.id){const k=e.pid+'|'+e.fid;ent[k]=(ent[k]||0)+e.cant}
+  const byKey={},sinTalle=[],perP={};
+  for(const p of DB.personas){
+    if(!p.activo)continue;const r=req(p,t),items=[];
+    for(const fid in r){const q=r[fid],d=ent[p.id+'|'+fid]||0,k=vkey(p,fid),pend=Math.max(0,q-d);items.push({fid,q,d,pend,k});
+      if(k){const o=byKey[k]||(byKey[k]={need:0,pend:0,ent:0});o.need+=q;o.pend+=pend;o.ent+=Math.min(d,q)}
+      else if(pend>0)sinTalle.push({p,fid,q:pend});}
+    perP[p.id]=items;
+  }
+  return{c,t,byKey,sinTalle,perP,ent};
+}
+const stk=k=>DB.stock[k]||0;
+function mov(tipo,k,cant,nota){DB.movimientos.unshift({id:uid('m'),fecha:hoy(),ts:new Date().toISOString(),tipo,k,cant,nota:nota||''})}
+function addStock(k,cant,tipo,nota){DB.stock[k]=stk(k)+cant;if(DB.stock[k]===0)delete DB.stock[k];mov(tipo,k,cant,nota)}
+function faltaTalles(p){const out=new Set();for(const t of ['invierno','verano']){for(const fid in req(p,t))if(!vkey(p,fid))out.add(fid)}return [...out]}
+function fillDatalists(){
+  const u=a=>[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y));
+  $('#dlArea').innerHTML=u(DB.personas.map(p=>p.area)).map(v=>`<option value="${esc(v)}">`).join('');
+  $('#dlPuesto').innerHTML=u(DB.personas.map(p=>p.puesto)).map(v=>`<option value="${esc(v)}">`).join('');
+  $('#dlSuc').innerHTML=u(DB.personas.map(p=>p.sucursal)).map(v=>`<option value="${esc(v)}">`).join('');
+  $('#dlProv').innerHTML=u(DB.prendas.map(p=>p.proveedor)).map(v=>`<option value="${esc(v)}">`).join('');
+  $('#dlModelo').innerHTML=u(DB.personas.map(p=>p.talles?.calzado?.modelo)).map(v=>`<option value="${esc(v)}">`).join('');
+}
+function tallesDe(fid){const s=new Set((PR[fid]?.tallesLista)||[]);for(const p of DB.personas){const t=nt(p.talles?.[fid]?.talle);if(t)s.add(t)}for(const k in DB.stock){const x=kparts(k);if(x.f===fid)s.add(x.t)}return [...s].sort(sortTalle)}
+const uniq=a=>[...new Set(a.filter(Boolean))].sort((x,y)=>String(x).localeCompare(String(y)));
+const opts=(arr,sel,blank)=>(blank!==undefined?`<option value="">${esc(blank)}</option>`:'')+arr.map(v=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(v)}</option>`).join('');
+
+/* ---------- modal ---------- */
+function modal(title,body,foot,sm){$('#modal').className='modal'+(sm?' sm':'');$('#modal').innerHTML=`<div class="mh"><h3>${title}</h3><button class="btn g" data-close>✕</button></div><div class="mb">${body}</div>${foot?`<div class="mf">${foot}</div>`:''}`;$('#modalBg').classList.add('on');$('#modal').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal)}
+function closeModal(){$('#modalBg').classList.remove('on')}
+$('#modalBg').addEventListener('mousedown',e=>{if(e.target.id==='modalBg')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+function printPlanilla(ps,R){
+  const rows=ps.map(p=>{const it=(R.perP[p.id]||[]);if(!it.length)return'';return `<tr><td><b>${esc(p.nombre)}</b><br><small>${esc(p.area)} · ${esc(p.puesto)}</small></td><td>${it.map(i=>`${esc(i.k?vlabel(i.k):PR[i.fid].nombre+' (sin talle)')} × ${i.q}${i.d?` <small>(entregado ${i.d})</small>`:''}`).join('<br>')}</td><td style="width:90px"></td><td style="width:170px"></td></tr>`}).join('');
+  const w=window.open('','_blank');w.document.write(`<html><head><title>Planilla de entrega · ${esc(R.c.nombre)}</title><style>body{font-family:Arial,sans-serif;font-size:11px;margin:24px}h1{font-size:15px;color:${DB.config.color||'#374878'};margin:0}p{margin:4px 0 12px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:6px;vertical-align:top}th{background:#eee;text-align:left}tr{page-break-inside:avoid}</style></head><body><div style="display:flex;align-items:center;gap:14px;border-bottom:3px solid ${DB.config.color2||'#6A9E48'};padding-bottom:8px;margin-bottom:8px">${DB.config.logo?`<img src="${DB.config.logo}" style="height:26px">`:''}<h1>Constancia de entrega de ropa de trabajo — ${esc(R.c.nombre)}</h1></div><p>${esc(DB.config.empresa||'')} · Emitida el ${fmtF(hoy())} · ${ps.length} personas</p><table><thead><tr><th>Colaborador</th><th>Prendas (talle × cantidad)</th><th>Fecha</th><th>Firma y aclaración</th></tr></thead><tbody>${rows}</tbody></table><script>setTimeout(()=>print(),300)<\/script><div id="kitBuy"><span><b>Estás viendo la demo</b><br>Kit completo: 15 apps · pago único</span><a href="/kit-rrhh#comprar" target="_top">Comprar · $19.000</a><button class="x" onclick="this.parentNode.remove()" title="Ocultar">✕</button></div></body></html>`);w.document.close();
+}
+
+/* ================= INVENTARIO ================= */
+function vInventario(){
+  const R=calc(),F=UI.inv;
+  let prs=DB.prendas.filter(p=>p.activa!==false&&(!F.soloTemp||p.temporadas.includes(R.t))&&(!F.q||nrm(p.nombre).includes(nrm(F.q))));
+  const tot=sum(Object.values(DB.stock).filter(v=>v>0));
+  $('#view').innerHTML=`
+  <h2>Inventario</h2><p class="sub">Escribí la cantidad que hay en depósito en cada talle (queda registrado como ajuste). Para compras recibidas usá “Registrar ingreso”. La columna <i>Pendiente</i> es lo que falta entregar en <b>${esc(R.c.nombre)}</b>.</p>
+  <div class="toolbar">
+    <button class="btn p" id="bIng">+ Registrar ingreso</button>
+    <button class="btn" id="bImp">Importar stock desde Excel</button>
+    <button class="btn" id="bTpl">Descargar plantilla / stock actual</button>
+    <label class="small"><input type="checkbox" id="fT" ${F.soloTemp?'checked':''}> Solo prendas de ${R.t}</label>
+    <input type="search" id="fQ" placeholder="Buscar prenda…" value="${esc(F.q)}">
+    <div class="sp"></div><span class="muted small">${fmtN(tot)} unidades en stock</span>
+    <button class="btn" id="bMov">${UI.mov?'Ocultar':'Ver'} movimientos</button>
+  </div>
+  ${UI.mov?vMovs():''}
+  ${prs.map(pr=>{
+    const ks=new Set(Object.keys(DB.stock).filter(k=>kparts(k).f===pr.id));for(const k in R.byKey)if(kparts(k).f===pr.id)ks.add(k);
+    const list=[...ks].sort((a,b)=>{const A=kparts(a),B=kparts(b);return A.s.localeCompare(B.s)||sortTalle(A.t,B.t)||A.m.localeCompare(B.m)});
+    const st=sum(list.map(k=>Math.max(0,stk(k)))),pn=sum(list.map(k=>R.byKey[k]?.pend||0)),fa=sum(list.map(k=>Math.max(0,(R.byKey[k]?.pend||0)-Math.max(0,stk(k)))));
+    const open=F.open[pr.id];
+    return `<div class="inv-card"><div class="hd" data-tg="${pr.id}"><span>${open?'▾':'▸'}</span><span class="t">${esc(pr.nombre)}</span><span class="muted small">${esc(pr.proveedor||'')}</span><div class="sp"></div>
+      <span class="tag">Stock ${st}</span> <span class="tag b">Pendiente ${pn}</span> ${fa?`<span class="tag bad">Faltan ${fa}</span>`:pn?'<span class="tag ok">Cubierto</span>':''}</div>
+      ${open?`<div style="padding:8px 12px"><table><thead><tr>${pr.porSexo?'<th>Sexo</th>':''}<th>Talle</th>${pr.usaModelo?'<th>Modelo</th>':''}<th class="n">Stock</th><th class="n">Pendiente</th><th class="n">Saldo</th><th></th></tr></thead><tbody>
+      ${list.map(k=>{const x=kparts(k),s=stk(k),p=R.byKey[k]?.pend||0,sal=s-p;return `<tr>${pr.porSexo?`<td>${sexoTxt(x.s)}</td>`:''}<td><b>${esc(x.t)}</b></td>${pr.usaModelo?`<td>${esc(x.m)}</td>`:''}<td class="n"><input class="stk" type="number" value="${s}" data-k="${esc(k)}"></td><td class="n">${p}</td><td class="n ${sal<0?'neg':'pos'}">${sal>0?'+':''}${sal}</td><td><button class="btn s g" data-plus="${esc(k)}" title="Ingreso">+ ingreso</button></td></tr>`}).join('')||`<tr><td colspan="6" class="muted">Sin talles cargados</td></tr>`}
+      </tbody></table><button class="btn s" data-addv="${pr.id}" style="margin-top:8px">+ Agregar talle</button></div>`:''}</div>`}).join('')}`;
+  $('#fT').onchange=e=>{F.soloTemp=e.target.checked;vInventario()};
+  $('#fQ').oninput=e=>{F.q=e.target.value;clearTimeout(vInventario._t);vInventario._t=setTimeout(()=>{vInventario();const i=$('#fQ');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)};
+  $('#view').querySelectorAll('[data-tg]').forEach(h=>h.onclick=()=>{F.open[h.dataset.tg]=!F.open[h.dataset.tg];vInventario()});
+  $('#view').querySelectorAll('input.stk').forEach(inp=>inp.onchange=()=>{const k=inp.dataset.k,n=parseInt(inp.value)||0,d=n-stk(k);if(!d)return;addStock(k,d,'ajuste','Conteo / ajuste manual');save('Stock actualizado');vInventario()});
+  $('#view').querySelectorAll('[data-plus]').forEach(b=>b.onclick=()=>dlgIngreso(b.dataset.plus));
+  $('#view').querySelectorAll('[data-addv]').forEach(b=>b.onclick=()=>dlgIngreso(null,b.dataset.addv));
+  $('#bIng').onclick=()=>dlgIngreso();$('#bTpl').onclick=exportStock;$('#bImp').onclick=importStock;
+  $('#bMov').onclick=()=>{UI.mov=!UI.mov;vInventario()};
+}
+function vMovs(){const m=DB.movimientos.slice(0,300);return `<div class="card"><h3>Últimos movimientos</h3><div class="tw" style="max-height:320px"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Prenda</th><th class="n">Cant.</th><th>Detalle</th></tr></thead><tbody>${m.map(x=>`<tr><td>${fmtF(x.fecha)}</td><td><span class="tag ${x.cant>0?'ok':'b'}">${esc(x.tipo)}</span></td><td>${esc(vlabel(x.k))}</td><td class="n ${x.cant<0?'neg':'pos'}">${x.cant>0?'+':''}${x.cant}</td><td class="muted small">${esc(x.nota)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Sin movimientos</td></tr>'}</tbody></table></div></div>`}
+function dlgIngreso(k,fid){
+  const x=k?kparts(k):{f:fid||'',s:'U',t:'',m:''};
+  const pr0=PR[x.f];
+  modal('Registrar ingreso de stock',`
+   <div class="fgrid"><label>Prenda<select id="iP">${DB.prendas.filter(p=>p.activa!==false).map(p=>`<option value="${p.id}" ${p.id===x.f?'selected':''}>${esc(p.nombre)}</option>`).join('')}</select></label>
+   <label id="iSw">Sexo<select id="iS"><option value="M" ${x.s==='M'?'selected':''}>Mujer</option><option value="H" ${x.s==='H'?'selected':''}>Hombre</option></select></label>
+   <label>Talle<input type="text" id="iT" list="dlT" value="${esc(x.t)}"></label>
+   <label id="iMw">Modelo<input type="text" id="iM" list="dlModelo" value="${esc(x.m)}"></label>
+   <label>Cantidad<input type="number" id="iC" min="1" value="1"></label>
+   <label>Fecha<input type="date" id="iF" value="${hoy()}"></label></div>
+   <label class="small muted">Detalle (proveedor, remito, OC…)<br><input type="text" id="iN" style="width:100%"></label><datalist id="dlT"></datalist>`,
+   `<button class="btn" data-close>Cancelar</button><button class="btn p" id="iOk">Registrar</button>`,true);
+  const sync=()=>{const pr=PR[$('#iP').value];$('#iSw').style.display=pr.porSexo?'':'none';$('#iMw').style.display=pr.usaModelo?'':'none';$('#dlT').innerHTML=[...new Set([...tallesDe(pr.id)])].map(t=>`<option value="${esc(t)}">`).join('')};
+  $('#iP').onchange=sync;sync();
+  $('#iOk').onclick=()=>{const pr=PR[$('#iP').value],t=nt($('#iT').value),c=parseInt($('#iC').value)||0;if(!t)return alert('Indicá el talle');if(c<=0)return alert('Cantidad inválida');
+    const key=[pr.id,pr.porSexo?$('#iS').value:'U',t,pr.usaModelo?$('#iM').value.trim():''].join('|');
+    DB.stock[key]=stk(key)+c;DB.movimientos.unshift({id:uid('m'),fecha:$('#iF').value||hoy(),ts:new Date().toISOString(),tipo:'ingreso',k:key,cant:c,nota:$('#iN').value});
+    UI.inv.open[pr.id]=true;save('Ingreso registrado');closeModal();render()};
+}
+
+/* ================= PEDIDO ================= */
+function vPedido(){
+  const R=calc(),m=+DB.config.margen||0,ped=DB.pedidos[R.c.id]||{};
+  const rows=[];for(const k in R.byKey){const b=R.byKey[k],s=Math.max(0,stk(k)),sug=Math.max(0,Math.ceil(b.pend*(1+m/100))-s);const fin=(k in ped)?ped[k]:sug;if(b.pend||fin)rows.push({k,b,s,sug,fin,ov:k in ped})}
+  for(const k in ped)if(!R.byKey[k])rows.push({k,b:{need:0,pend:0},s:Math.max(0,stk(k)),sug:0,fin:ped[k],ov:true});
+  const byPr={};for(const r of rows){const f=kparts(r.k).f;(byPr[f]=byPr[f]||[]).push(r)}
+  const totF=sum(rows.map(r=>r.fin));
+  const sinT=R.sinTalle;
+  $('#view').innerHTML=`
+  <h2>Pedido de compra · ${esc(R.c.nombre)}</h2><p class="sub">Sugerido = pendiente de entrega × (1 + margen) − stock, por talle. Podés corregir la cantidad final de cada fila; las filas corregidas quedan marcadas.</p>
+  <div class="toolbar">
+    <label>Margen de seguridad <input type="number" id="pM" value="${m}" min="0" max="100" style="width:64px"> %</label>
+    <button class="btn" id="pReset">Volver a sugeridos</button>
+    <div class="sp"></div><b>${fmtN(totF)} unidades a pedir</b>
+    <button class="btn" id="pPrint">Imprimir</button><button class="btn p" id="pXls">Exportar Excel</button>
+    <button class="btn" id="pRec" title="Suma al stock todas las cantidades del pedido">Recibir pedido completo</button>
+  </div>
+  ${sinT.length?`<div class="alert bad"><div><b>${sum(sinT.map(x=>x.q))} unidades no entran en el pedido porque falta el talle</b> (${new Set(sinT.map(x=>x.p.id)).size} personas): ${[...new Set(sinT.map(x=>x.p.nombre))].slice(0,8).map(esc).join(', ')}${new Set(sinT.map(x=>x.p.id)).size>8?'…':''}</div><div class="sp"></div><button class="btn s" id="goF">Completar talles</button></div>`:''}
+  ${Object.keys(byPr).length?`<div class="card"><h3>Resumen por prenda</h3><div class="tw"><table><thead><tr><th>Prenda</th><th>Proveedor</th><th class="n">Pendiente</th><th class="n">Stock</th><th class="n">A pedir</th></tr></thead><tbody>${Object.entries(byPr).sort((a,b)=>(PR[a[0]]?.nombre||'').localeCompare(PR[b[0]]?.nombre||'')).map(([f,rs])=>`<tr class="click" data-go="pr_${f}"><td><b>${esc(PR[f]?.nombre||f)}</b></td><td class="muted">${esc(PR[f]?.proveedor||'—')}</td><td class="n">${sum(rs.map(r=>r.b.pend))}</td><td class="n">${sum(rs.map(r=>r.s))}</td><td class="n"><b>${sum(rs.map(r=>r.fin))}</b></td></tr>`).join('')}</tbody></table></div></div>`:''}
+  ${Object.entries(byPr).sort((a,b)=>(PR[a[0]]?.nombre||'').localeCompare(PR[b[0]]?.nombre||'')).map(([f,rs])=>{
+    const pr=PR[f]||{};rs.sort((a,b)=>{const A=kparts(a.k),B=kparts(b.k);return A.s.localeCompare(B.s)||sortTalle(A.t,B.t)||A.m.localeCompare(B.m)});
+    return `<div class="card" id="pr_${f}"><h3>${esc(pr.nombre||f)} <span class="muted small">· ${sum(rs.map(r=>r.fin))} unidades a pedir · ${esc(pr.proveedor||'sin proveedor')}</span></h3><div class="tw"><table><thead><tr>${pr.porSexo?'<th>Sexo</th>':''}<th>Talle</th>${pr.usaModelo?'<th>Modelo</th>':''}<th class="n">Pendiente</th><th class="n">Stock</th><th class="n">Sugerido</th><th class="n">A pedir</th></tr></thead><tbody>
+    ${rs.map(r=>{const x=kparts(r.k);return `<tr>${pr.porSexo?`<td>${sexoTxt(x.s)}</td>`:''}<td><b>${esc(x.t)}</b></td>${pr.usaModelo?`<td>${esc(x.m)}</td>`:''}<td class="n">${r.b.pend}</td><td class="n">${r.s}</td><td class="n muted">${r.sug}</td><td class="n"><input type="number" min="0" value="${r.fin}" data-k="${esc(r.k)}" style="width:64px;text-align:right;${r.ov?'background:var(--oro-soft);font-weight:700':''}"></td></tr>`}).join('')}
+    </tbody></table></div></div>`}).join('')||'<div class="card empty">Nada para pedir: el stock cubre lo pendiente.</div>'}`;
+  $('#pM').onchange=e=>{DB.config.margen=Math.max(0,+e.target.value||0);save();vPedido()};
+  $('#pReset').onclick=()=>{if(!confirm('¿Descartar las correcciones manuales de esta campaña?'))return;delete DB.pedidos[R.c.id];save();vPedido()};
+  $('#view').querySelectorAll('input[data-k]').forEach(i=>i.onchange=()=>{(DB.pedidos[R.c.id]=DB.pedidos[R.c.id]||{})[i.dataset.k]=Math.max(0,parseInt(i.value)||0);save();vPedido()});
+  if($('#goF'))$('#goF').onclick=()=>{UI.per={...UI.per,falt:true,est:'act',q:''};TAB='personal';render()};
+  $('#pXls').onclick=()=>exportPedido(rows,R);
+  $('#pPrint').onclick=()=>printPedido(byPr,R);
+  $('#view').querySelectorAll('tr[data-go]').forEach(t=>t.onclick=()=>document.getElementById(t.dataset.go)?.scrollIntoView({behavior:'smooth',block:'start'}));
+  $('#pRec').onclick=()=>{const rr=rows.filter(r=>r.fin>0);if(!rr.length)return;if(!confirm(`Se van a sumar ${sum(rr.map(r=>r.fin))} unidades al stock como ingreso de "${R.c.nombre}". Usalo cuando llegue todo el pedido; si llega parcial, registrá ingresos desde Inventario. ¿Seguir?`))return;
+    for(const r of rr)addStock(r.k,r.fin,'ingreso','Recepción pedido '+R.c.nombre);DB.pedidos[R.c.id]={};save('Pedido recibido y cargado al stock');vPedido()};
+}
+function printPedido(byPr,R){
+  const html=Object.entries(byPr).sort((a,b)=>(PR[a[0]]?.nombre||'').localeCompare(PR[b[0]]?.nombre||'')).map(([f,rs])=>{const fil=rs.filter(r=>r.fin>0);if(!fil.length)return'';const pr=PR[f]||{};const g={};
+    for(const r of fil){const x=kparts(r.k);const sub=(x.s!=='U'?sexoTxt(x.s):'')+(x.m?(x.s!=='U'?' · ':'')+x.m:'');(g[sub]=g[sub]||[]).push([x.t,r.fin])}
+    return `<h2>${sum(fil.map(r=>r.fin))} ${esc((pr.nombre||f).toUpperCase())}${pr.proveedor?` <small>— ${esc(pr.proveedor)}</small>`:''}</h2>`+Object.entries(g).map(([sub,ts])=>`<p>${sub?`<b>${esc(sub)}</b> (${sum(ts.map(t=>t[1]))})<br>`:''}${ts.sort((a,b)=>sortTalle(a[0],b[0])).map(([t,c])=>`&nbsp;&nbsp;Talle ${esc(t)}: ${c}`).join('<br>')}</p>`).join('')}).join('');
+  const w=window.open('','_blank');w.document.write(`<html><head><title>Pedido ${esc(R.c.nombre)}</title><style>body{font-family:Arial;font-size:12px;margin:28px;columns:2}h1{column-span:all;color:${DB.config.color||'#374878'};font-size:16px}h2{font-size:13px;border-bottom:1px solid ${DB.config.color||'#374878'};color:${DB.config.color||'#374878'};break-after:avoid}p{break-inside:avoid;margin:0 0 10px}</style></head><body><h1>${DB.config.logo?`<img src="${DB.config.logo}" style="height:22px;vertical-align:middle;margin-right:10px">`:''}Pedido de ropa de trabajo — ${esc(R.c.nombre)} · ${fmtF(hoy())}</h1>${html}<script>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close();
+}
+
+/* ================= DATOS ================= */
+function vDatos(){
+  $('#view').innerHTML=`
+  <h2>Datos y campañas</h2><p class="sub">Dónde viven los datos, copias de seguridad y campañas de entrega.</p>
+  <div class="grid g2">
+  <div class="card"><h3>Archivo de datos</h3>
+   <p class="small">Estado: <b>${fileHandle?'vinculado a '+esc(fileHandle.name):'sin archivo vinculado (los datos están solo en este navegador)'}</b>${DB.savedAt?` · última modificación ${new Date(DB.savedAt).toLocaleString('es-AR')}`:''}</p>
+   <div class="toolbar"><button class="btn p" id="dNew">Crear archivo de datos…</button><button class="btn" id="dOpen">Abrir archivo de datos…</button></div>
+   <div class="toolbar"><button class="btn" id="dDl">Descargar copia (.json)</button><button class="btn" id="dUp">Importar copia (.json)</button><input type="file" id="dFile" accept=".json" style="display:none"></div>
+   <div class="help"><b>Recomendado:</b> creá el archivo <i>Uniformes_datos.json</i> en la misma carpeta de red que este HTML. Desde ahí cada cambio se guarda solo en ese archivo. Si abrís el HTML en otra PC, usá “Abrir archivo de datos…” y elegí ese mismo JSON.<br><b>Ojo:</b> si dos personas lo editan al mismo tiempo, gana el último que guarda. Conviene que lo administre una sola persona (RRHH) y que el resto consulte.<br>Funciona en Chrome o Edge.</div>
+  </div>
+  <div class="card"><h3>Campañas de entrega</h3>
+   <p class="small muted">Cada campaña tiene su temporada (define qué kit se usa) y lleva su propio registro de entregas y pedido.</p>
+   <table><thead><tr><th>Nombre</th><th>Temporada</th><th class="n">Entregas</th><th></th></tr></thead><tbody>
+   ${DB.campanias.map(c=>`<tr><td><input type="text" data-cn="${c.id}" value="${esc(c.nombre)}"></td><td>${c.temporada}</td><td class="n">${DB.entregas.filter(e=>e.camp===c.id).length}</td><td>${c.id===DB.campaniaActiva?'<span class="tag b">activa</span>':`<button class="btn s" data-ca="${c.id}">Activar</button> <button class="btn s g d" data-cd="${c.id}">✕</button>`}</td></tr>`).join('')}
+   </tbody></table>
+   <div class="toolbar" style="margin-top:10px"><input type="text" id="cN" placeholder="Ej.: Invierno 2028"><select id="cT"><option value="invierno">Invierno</option><option value="verano">Verano</option></select><button class="btn p" id="cAdd">Crear campaña</button></div>
+  </div></div>
+  <div class="card"><h3>Exportaciones a Excel</h3><div class="toolbar"><button class="btn" data-x="per">Planilla de talles</button><button class="btn" data-x="kit">Kits por puesto</button><button class="btn" data-x="stk">Stock</button><button class="btn" data-x="ent">Entregas</button></div></div>
+  ${cardMarca()}`;
+  $('#dNew').onclick=linkNewFile;$('#dOpen').onclick=openFile;
+  $('#dDl').onclick=()=>download(`Uniformes_copia_${hoy()}.json`,JSON.stringify(DB,null,1),'application/json');
+  $('#dUp').onclick=()=>$('#dFile').click();
+  $('#dFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.personas||!d.prendas)throw new Error('Formato no válido');if(!confirm('Esto reemplaza todos los datos actuales por los de la copia. ¿Seguir?'))return;DB=d;migrate();reindex();save('Copia importada');render()}catch(err){alert(err.message)}};
+  $('#view').querySelectorAll('[data-cn]').forEach(i=>i.onchange=()=>{camp(i.dataset.cn).nombre=i.value.trim()||camp(i.dataset.cn).nombre;save();render()});
+  $('#view').querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{DB.campaniaActiva=b.dataset.ca;save();render()});
+  $('#view').querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{const id=b.dataset.cd;if(DB.entregas.some(e=>e.camp===id))return alert('La campaña tiene entregas registradas, no se puede borrar.');if(!confirm('¿Eliminar campaña?'))return;DB.campanias=DB.campanias.filter(c=>c.id!==id);delete DB.pedidos[id];save();render()});
+  $('#cAdd').onclick=()=>{const n=$('#cN').value.trim();if(!n)return;const c={id:uid('c'),nombre:n,temporada:$('#cT').value,estado:'abierta'};DB.campanias.push(c);if(confirm('¿Dejarla como campaña activa?'))DB.campaniaActiva=c.id;save('Campaña creada');render()};
+  $('#view').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>({per:exportPersonal,kit:exportKits,stk:exportStock,ent:exportEntregas})[b.dataset.x]());
+  bindMarca();
+}
+
+/* ================= EXCEL ================= */
+function xls(name,sheets){
+  if(!window.XLSX){const[n,rows]=sheets[0];download(name.replace('.xlsx','.csv'),rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(';')).join('\n'),'text/csv');toast('Sin conexión a la librería de Excel: se exportó CSV');return}
+  const wb=XLSX.utils.book_new();for(const[n,rows]of sheets){const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map((_,i)=>({wch:Math.min(40,Math.max(8,...rows.slice(0,200).map(r=>String(r[i]??'').length+2)))}));XLSX.utils.book_append_sheet(wb,ws,n.slice(0,31))}
+  XLSX.writeFile(wb,name);
+}
+function exportPersonal(){
+  const prs=DB.prendas.filter(p=>p.activa!==false);
+  const h=['Empresa','Apellido y nombre','Sexo','Sucursal','Área','Puesto','Puesto de uniforme','Activo',...prs.flatMap(p=>p.usaModelo?[p.nombre+' talle',p.nombre+' modelo']:[p.nombre]),'Observaciones'];
+  const rows=[h,...DB.personas.slice().sort((a,b)=>(a.area||'').localeCompare(b.area||'')||a.nombre.localeCompare(b.nombre)).map(p=>[p.empresa,p.nombre,p.sexo,p.sucursal,p.area,p.puesto,grupoDe(p.puesto),p.activo?'Sí':'No',...prs.flatMap(pr=>pr.usaModelo?[p.talles[pr.id]?.talle||'',p.talles[pr.id]?.modelo||'']:[p.talles[pr.id]?.talle||'']),p.obs||''])];
+  const R=calc(),pt=prendasTemp(R.t);
+  const r2=[['Empresa','Apellido y nombre','Área','Puesto',...pt.map(p=>p.nombre)],...DB.personas.filter(p=>p.activo).map(p=>{const r=req(p,R.t);return[p.empresa,p.nombre,p.area,p.puesto,...pt.map(pr=>r[pr.id]?`${p.talles[pr.id]?.talle||'¿?'} x${r[pr.id]}`:'')]})];
+  xls(`Talles_${hoy()}.xlsx`,[['Talles',rows],['Requerimiento '+R.c.nombre,r2]]);
+}
+function exportKits(){const sh=[];for(const t of ['invierno','verano']){const pt=prendasTemp(t);sh.push(['Kits '+t,[['Puesto',...pt.map(p=>p.nombre)],...Object.keys(DB.kits[t]).sort().map(k=>[kitLabel(k),...pt.map(p=>DB.kits[t][k][p.id]||'')])]])}const pr=[...new Set(DB.personas.map(p=>p.puesto||''))].sort();sh.push(['Agrupación de puestos',[['Puesto real','Puesto de uniforme'],...pr.map(p=>[p,grupoDe(p)])]]);xls(`Kits_uniformes_${hoy()}.xlsx`,sh)}
+function exportStock(){
+  const rows=[['Prenda','Sexo (H/M)','Talle','Modelo','Cantidad']];
+  const R=calc();const ks=new Set([...Object.keys(DB.stock),...Object.keys(R.byKey)]);
+  [...ks].sort((a,b)=>{const A=kparts(a),B=kparts(b);return (PR[A.f]?.nombre||'').localeCompare(PR[B.f]?.nombre||'')||A.s.localeCompare(B.s)||sortTalle(A.t,B.t)}).forEach(k=>{const x=kparts(k);rows.push([PR[x.f]?.nombre||x.f,x.s==='U'?'':x.s,x.t,x.m,stk(k)])});
+  xls(`Stock_uniformes_${hoy()}.xlsx`,[['Stock',rows],['Movimientos',[['Fecha','Tipo','Prenda','Cantidad','Detalle'],...DB.movimientos.map(m=>[m.fecha,m.tipo,vlabel(m.k),m.cant,m.nota])]]]);
+}
+function exportEntregas(){const R=calc();const rows=[['Campaña','Fecha','Apellido y nombre','Área','Puesto','Prenda','Sexo','Talle','Modelo','Cantidad','Nota']];
+  for(const e of DB.entregas.slice().sort((a,b)=>a.fecha.localeCompare(b.fecha))){const p=DB.personas.find(x=>x.id===e.pid)||{nombre:e.pnom||'(eliminada)'};const x=kparts(e.k);rows.push([camp(e.camp)?.nombre,e.fecha,p.nombre,p.area,p.puesto,PR[x.f]?.nombre,x.s==='U'?'':x.s,x.t,x.m,e.cant,e.nota])}
+  const pend=[['Apellido y nombre','Área','Puesto','Prenda','Talle','Pendiente']];for(const p of DB.personas.filter(p=>p.activo))for(const i of R.perP[p.id]||[])if(i.pend)pend.push([p.nombre,p.area,p.puesto,PR[i.fid].nombre,i.k?kparts(i.k).t:'SIN TALLE',i.pend]);
+  xls(`Entregas_${hoy()}.xlsx`,[['Entregas',rows],['Pendientes '+R.c.nombre,pend]]);}
+function exportPedido(rows,R){
+  const o=[['Prenda','Proveedor','Sexo','Talle','Modelo','Pendiente entrega','Stock','Sugerido','A pedir']];
+  rows.slice().sort((a,b)=>{const A=kparts(a.k),B=kparts(b.k);return (PR[A.f]?.nombre||'').localeCompare(PR[B.f]?.nombre||'')||A.s.localeCompare(B.s)||sortTalle(A.t,B.t)}).forEach(r=>{const x=kparts(r.k);o.push([PR[x.f]?.nombre||x.f,PR[x.f]?.proveedor||'',x.s==='U'?'':sexoTxt(x.s),x.t,x.m,r.b.pend,r.s,r.sug,r.fin])});
+  const st=[['Apellido y nombre','Área','Puesto','Prenda','Cantidad']];for(const x of R.sinTalle)st.push([x.p.nombre,x.p.area,x.p.puesto,PR[x.fid].nombre,x.q]);
+  xls(`Pedido_${R.c.nombre.replace(/\s+/g,'_')}_${hoy()}.xlsx`,[['Pedido',o],['Sin talle',st]]);
+}
+function importStock(){
+  if(!window.XLSX)return alert('No se pudo cargar la librería de Excel (requiere internet).');
+  const inp=document.createElement('input');inp.type='file';inp.accept='.xlsx,.xls,.csv';
+  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true});
+    const h=(rows[0]||[]).map(x=>nrm(x));const ix=n=>h.findIndex(x=>x.startsWith(n));const iP=ix('prenda'),iS=ix('sexo'),iT=ix('talle'),iM=ix('modelo'),iC=ix('cantidad');
+    if(iP<0||iT<0||iC<0)return alert('La hoja tiene que tener columnas Prenda, Talle y Cantidad (Sexo y Modelo opcionales). Descargá la plantilla para ver el formato.');
+    const byName={};for(const p of DB.prendas){byName[nrm(p.nombre)]=p;byName[p.id]=p}
+    const ok=[],bad=[];for(const r of rows.slice(1)){if(!r||r[iP]==null||r[iP]==='')continue;const pr=byName[nrm(r[iP]).trim()];const t=nt(r[iT]);const c=parseInt(r[iC]);if(!pr||!t||isNaN(c)){bad.push(r.join(' | '));continue}
+      let s='U';if(pr.porSexo){const sx=String(r[iS]??'').trim().toUpperCase()[0];s=sx==='H'?'H':sx==='M'||sx==='F'?'M':'';if(!s){bad.push(r.join(' | ')+' (falta sexo)');continue}}
+      ok.push([[pr.id,s,t,pr.usaModelo?String(r[iM]??'').trim():''].join('|'),c])}
+    if(!ok.length)return alert('No se encontraron filas válidas.\n'+bad.slice(0,10).join('\n'));
+    if(!confirm(`Se van a fijar ${ok.length} cantidades de stock (las que vienen en el archivo reemplazan a las actuales; el resto no se toca).${bad.length?`\n\n${bad.length} filas no se reconocieron:\n`+bad.slice(0,8).join('\n'):''}\n\n¿Seguir?`))return;
+    for(const[k,c]of ok){const d=c-stk(k);if(d)addStock(k,d,'ajuste','Importación Excel '+f.name)}
+    save('Stock importado');render()};
+  inp.click();
+}
+
+/* ---------- inicio ---------- */
+/* ---------- Kit RRHH Pymes: marca, demo, bienvenida e importación de personal ---------- */
+function mixC(h,w,t){const f=x=>{x=String(x||'').replace('#','');if(x.length===3)x=x.split('').map(c=>c+c).join('');const n=parseInt(x||'000000',16);return[n>>16&255,n>>8&255,n&255]};const a=f(h),b=f(w);return'#'+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function applyTheme(){
+  const c=DB.config||{},s=document.documentElement.style,p=c.color||'#374878',a=c.color2||'#6A9E48';
+  s.setProperty('--bordo',p);s.setProperty('--bordo-2',mixC(p,'#ffffff',.12));s.setProperty('--bordo-3',mixC(p,'#000000',.32));s.setProperty('--bordo-soft',mixC(p,'#ffffff',.92));
+  s.setProperty('--oro',a);s.setProperty('--oro-soft',mixC(a,'#ffffff',.88));
+  $('#brand').innerHTML=(c.logo?`<img src="${c.logo}" style="max-height:36px;max-width:90px;background:#fff;border-radius:6px;padding:3px">`:`<div style="width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none">${ico('prendas').replace('<svg','<svg style="width:20px;height:20px"')}</div>`)+`<div><b>Uniformes y EPP</b>${esc(c.empresa||'Ropa de trabajo y EPP')}</div>`;
+  $('#demoSlot').innerHTML=c.demo?`<span class="kitdemo" title="Datos ficticios de ejemplo"><span>DEMO</span><button class="btn s gold" id="bOwn">→ Usar con mi empresa</button></span>`:'';
+  if($('#bOwn'))$('#bOwn').onclick=()=>startOwn();
+  document.title='Uniformes y EPP'+(c.empresa?' · '+c.empresa:'');
+}
+const _renderU=render;render=function(){_renderU();applyTheme()};
+const _saveU=save;save=function(m){_saveU(m);try{if(!DB.config.demo&&DB.personas.length){const sh=JSON.parse(localStorage.getItem(KK('personal'))||'null');if(!sh||sh.app==='Uniformes y EPP')localStorage.setItem(KK('personal'),JSON.stringify({empresa:{nombre:DB.config.empresa,color:DB.config.color,color2:DB.config.color2,logo:DB.config.logo},personas:DB.personas.map(p=>({id:p.id,legajo:p.legajo||'',nombre:p.nombre,sexo:p.sexo==='M'?'F':'M',area:p.area||'',puesto:p.puesto||'',sucursal:p.sucursal||'',activo:p.activo!==false,fechaIngreso:p.fechaIngreso||'',jefe:''})),savedAt:new Date().toISOString(),app:'Uniformes y EPP'}))}}catch(e){}};
+function demoFill(){
+  if(!DB._demoFill)return;delete DB._demoFill;
+  const R=calc('c_ver27');let s=11;const rr=()=>{s=(s*9301+49297)%233280;return s/233280};
+  for(const k in R.byKey){const n=Math.round(R.byKey[k].need*(.55+rr()*.6));if(n>0){DB.stock[k]=n;DB.movimientos.unshift({id:uid('m'),fecha:addDaysU(hoy(),-25),ts:new Date().toISOString(),tipo:'ingreso',k,cant:n,nota:'Compra a proveedor (demo)'})}}
+  const ps=DB.personas.filter(p=>p.activo);for(const p of ps){if(rr()>.45)continue;for(const i of R.perP[p.id]||[]){if(!i.k||(DB.stock[i.k]||0)<i.q)continue;regEntrega('c_ver27',p,i.fid,i.k,i.q,addDaysU(hoy(),-Math.floor(rr()*12)),'')}}
+  for(const k in DB.stock)if(DB.stock[k]===0)delete DB.stock[k];
+  try{localStorage.setItem(LS_KEY,JSON.stringify(DB))}catch(e){}
+}
+function addDaysU(s,n){const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function welcomeU(){
+  modal('',`<div style="text-align:center;padding:8px 6px"><div style="width:64px;height:64px;border-radius:18px;background:var(--bordo);color:#fff;display:grid;place-items:center;margin:0 auto 12px">${ico('prendas').replace('<svg','<svg style="width:32px;height:32px"')}</div>
+  <h2 style="font-size:21px;margin:0 0 6px">Uniformes y EPP</h2><p style="color:var(--ink-2);max-width:540px;margin:0 auto 18px;line-height:1.5">Definí qué ropa y EPP recibe cada puesto por temporada, registrá talles y entregas con constancia firmada, controlá el stock y generá el pedido de compra por talle descontando lo que ya tenés.</p>
+  <div class="kitopts"><div class="kitopt main" data-w="demo"><b>👀 Ver la demo</b><span>Recorré la app con una empresa ficticia de ${DB.personas.length} personas, kits armados y entregas en curso.</span></div>
+  <div class="kitopt" data-w="own"><b>✨ Empezar con mi empresa</b><span>Tu logo, tus colores y tu personal (desde Excel o desde otra app del kit).</span></div>
+  <div class="kitopt" data-w="open"><b>📂 Abrir mis datos</b><span>Ya la venías usando: abrí tu archivo de datos (.json).</span></div></div>
+  <p class="small muted" style="margin:16px auto 0">🔒 Tus datos quedan en tu computadora. Esta app no envía información a ningún servidor.</p></div>`,'',false);
+  $('#modal .mh').style.display='none';
+  $$('[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;if(w==='demo'){closeModal();save();render();toast('Modo demo: los cambios no afectan datos reales')}else if(w==='own')startOwn(true);else openFile()});
+}
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+function sharedP(){try{return JSON.parse(localStorage.getItem(KK('personal'))||'null')}catch(e){return null}}
+function startOwn(desdeBienvenida){
+  const sh=sharedP(),c=DB.config.demo?{empresa:sh?.empresa?.nombre||'',color:sh?.empresa?.color||'#374878',color2:sh?.empresa?.color2||'#6A9E48',logo:sh?.empresa?.logo||''}:{...DB.config};
+  modal('Empezar con mi empresa',`<p class="small muted" style="margin-top:0">Se borran los datos de ejemplo y la app queda lista para tu empresa. Todo se puede cambiar después en <b>Datos y campañas</b>.</p>
+  <div class="fgrid"><label>Nombre de la empresa<input type="text" id="oN" value="${esc(c.empresa)}"></label><label>Color principal<input type="color" id="oP" value="${esc(c.color)}"></label><label>Color de acento<input type="color" id="oA" value="${esc(c.color2)}"></label><label>Logo (opcional)<input type="file" id="oL" accept="image/*"></label></div>
+  <label class="toggle" style="margin-bottom:12px"><input type="checkbox" id="oK" checked> Conservar el catálogo de prendas y los kits de ejemplo como punto de partida</label>
+  <div class="sect">Personal</div><div style="display:flex;flex-direction:column;gap:9px">
+  ${sh&&sh.personas?.length?`<label><input type="radio" name="oS" value="shared" checked> Usar el personal ya cargado en otra app del kit: <b>${sh.personas.length} personas</b> <span class="muted">(${esc(sh.app||'')})</span></label>`:''}
+  <label><input type="radio" name="oS" value="xls" ${sh&&sh.personas?.length?'':'checked'}> Importar desde Excel o CSV</label><label><input type="radio" name="oS" value="json"> Traerlo del archivo de datos de otra app del kit (.json)</label><label><input type="radio" name="oS" value="none"> Cargarlo a mano después</label></div>`,
+  `<button class="btn" data-close>Cancelar</button><button class="btn p" id="oOk">Empezar</button>`,true);
+  let logo=c.logo||'';$('#oL').onchange=async e=>{const f=e.target.files[0];if(f)logo=await imgData(f,320)};
+  $('#oOk').onclick=()=>{
+    if(DB.config.demo&&!desdeBienvenida&&!confirm('Se van a borrar los datos de ejemplo. ¿Seguir?'))return;
+    const keep=$('#oK').checked,src=($$('input[name=oS]').find(i=>i.checked)||{}).value;
+    const y=+hoy().slice(0,4),m=+hoy().slice(5,7),yy=m>=7?y+1:y;const base=JSON.parse(JSON.stringify(SEED));delete base._demoFill;
+    DB={...base,personas:[],entregas:[],stock:{},movimientos:[],pedidos:{},campanias:[{id:'c_v'+yy,nombre:'Verano '+yy,temporada:'verano',estado:'abierta'},{id:'c_i'+yy,nombre:'Invierno '+yy,temporada:'invierno',estado:'abierta'}],campaniaActiva:'c_v'+yy,config:{margen:0,demo:false,empresa:$('#oN').value.trim()||'Mi empresa',color:$('#oP').value,color2:$('#oA').value,logo}};
+    if(!keep){DB.prendas=[];DB.kits={invierno:{},verano:{}};DB.grupos={};DB.kitSexo={}}
+    migrate();reindex();fileHandle=null;save('¡Listo! La app quedó configurada para '+DB.config.empresa);closeModal();TAB='personal';render();
+    if(src==='shared')importKitPersonas(sh.personas);else if(src==='xls')setTimeout(importPersonasXls,250);else if(src==='json')setTimeout(importKitJson,250);
+  };
+}
+function imgData(file,max){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/png'))};im.src=r.result};r.readAsDataURL(file)})}
+function pickU(accept,cb){const i=document.createElement('input');i.type='file';i.accept=accept;i.onchange=()=>i.files[0]&&cb(i.files[0]);i.click()}
+function mergePersona(n){
+  const t=DB.personas.find(x=>(n.legajo&&x.legajo===n.legajo)||nrm(x.nombre)===nrm(n.nombre));
+  if(t){for(const k of['legajo','sexo','area','puesto','sucursal','empresa'])if(n[k])t[k]=n[k];if(n.activo!==undefined)t.activo=n.activo;if(n.talles)for(const f in n.talles)t.talles[f]=n.talles[f];return 0}
+  DB.personas.push({id:uid('p'),empresa:n.empresa||'',legajo:n.legajo||'',nombre:n.nombre,sexo:n.sexo||'M',sucursal:n.sucursal||'',area:n.area||'',puesto:n.puesto||'',activo:n.activo!==false,talles:n.talles||{},ajustes:{invierno:{},verano:{}},obs:''});return 1;
+}
+function importKitPersonas(list){let nu=0,ac=0;for(const p of list||[]){if(!p.nombre)continue;const r=mergePersona({legajo:p.legajo,nombre:String(p.nombre).toUpperCase(),sexo:p.sexo==='F'?'M':'H',area:p.area,puesto:p.puesto,sucursal:p.sucursal,activo:p.activo!==false});r?nu++:ac++}save(`Personal importado: ${nu} nuevos${ac?', '+ac+' actualizados':''}`);TAB='personal';render()}
+function importKitJson(){pickU('.json',async f=>{try{const d=JSON.parse(await f.text());if(!Array.isArray(d.personas))throw new Error('El archivo no tiene personal');if(d.kitModel==='puesto'){let nu=0;for(const p of d.personas)nu+=mergePersona(JSON.parse(JSON.stringify(p)));save(`Importadas ${nu} personas`);render()}else importKitPersonas(d.personas)}catch(e){alert(e.message)}})}
+async function readRows(f){
+  if(/\.(csv|txt)$/i.test(f.name)){const t=(await f.text()).replace(/^﻿/,'');const sep=(t.split('\n')[0].match(/;/g)||[]).length>=(t.split('\n')[0].match(/,/g)||[]).length?';':',';return t.split(/\r?\n/).filter(Boolean).map(l=>l.split(sep).map(c=>c.replace(/^"|"$/g,'')))}
+  if(!window.XLSX)throw new Error('Para leer Excel hace falta conexión a internet la primera vez. Probá guardándolo como CSV.');
+  const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''});
+}
+function importPersonasXls(){pickU('.xlsx,.xls,.csv',async f=>{
+  let rows;try{rows=(await readRows(f)).filter(r=>r.some(c=>String(c).trim()))}catch(e){return alert(e.message)}
+  const H=(rows[0]||[]).map(nrm),ix=(...k)=>H.findIndex(h=>k.includes(h)),ixs=(...k)=>H.findIndex(h=>k.some(x=>h.startsWith(x)));
+  const iN=ix('apellido y nombre','apellido y nombres','nombre y apellido','nombre completo','empleado','colaborador'),iAp=ix('apellido','apellidos'),iNo=ix('nombre','nombres');
+  const iS=ixs('sexo','genero'),iA=ixs('area','sector','departamento'),iP=ixs('puesto','cargo','funcion'),iSu=ixs('sucursal','planta','sede'),iL=ixs('legajo'),iE=ix('empresa'),iAc=ixs('activo','estado');
+  if(iN<0&&iNo<0)return alert('No encontré la columna del nombre. Usá un encabezado “Apellido y nombre” (o “Apellido” y “Nombre”).');
+  const sexVals=iS>=0?rows.slice(1).map(r=>nrm(r[iS])):[];const mEsMujer=sexVals.includes('h');
+  const sx=v=>{v=nrm(v);if(!v)return'';if(/^(f|muj|fem)/.test(v))return'M';if(v==='m')return mEsMujer?'M':'H';if(/^(h|var|mas|hom)/.test(v))return'H';return''};
+  const prCols=DB.prendas.map(p=>({p,it:H.findIndex(h=>h===nrm(p.nombre)||h===nrm(p.nombre+' talle')),im:H.findIndex(h=>h===nrm(p.nombre+' modelo'))})).filter(x=>x.it>=0);
+  let nu=0,ac=0;
+  for(const r of rows.slice(1)){const nombre=(iN>=0?String(r[iN]):(iAp>=0?String(r[iAp])+' ':'')+String(r[iNo]||'')).trim().toUpperCase().replace(/\s+/g,' ').replace(/\s*,\s*/,' ');if(!nombre)continue;
+    const talles={};for(const{p,it,im}of prCols){const t=nt(r[it]);if(t)talles[p.id]={talle:t,modelo:im>=0?String(r[im]||'').trim():''}}
+    const act=iAc>=0?!/^(no|inac|baja|0)/.test(nrm(r[iAc])):true;
+    const k=mergePersona({nombre,legajo:iL>=0?String(r[iL]).trim():'',sexo:iS>=0?sx(r[iS]):'',area:iA>=0?String(r[iA]).trim():'',puesto:iP>=0?String(r[iP]).trim():'',sucursal:iSu>=0?String(r[iSu]).trim():'',empresa:iE>=0?String(r[iE]).trim():'',activo:act,talles:Object.keys(talles).length?talles:null});k?nu++:ac++}
+  save(`Personal importado: ${nu} nuevos${ac?', '+ac+' actualizados':''}${prCols.length?' · con talles de '+prCols.length+' prendas':''}`);TAB='personal';render();
+})}
+function plantillaU(){const h=['Legajo','Apellido y nombre','Sexo (Mujer/Varón)','Sucursal','Área','Puesto',...DB.prendas.filter(p=>p.activa!==false&&!p.eliminada).flatMap(p=>p.usaModelo?[p.nombre+' talle',p.nombre+' modelo']:[p.nombre])];xls('Plantilla_Personal_Uniformes.xlsx',[['Personal',[h,['1001','PÉREZ JUAN','Varón','Planta','Producción','Operario']]]])}
+function dlgImportU(){
+  const sh=sharedP();
+  modal('Importar personal',`<div class="kitopts">
+   <div class="kitopt main" id="iX"><b>📊 Desde Excel o CSV</b><span>Columnas: Apellido y nombre, Sexo, Área, Puesto, Sucursal. Si hay columnas con el nombre de una prenda, también se importan los talles.</span></div>
+   <div class="kitopt" id="iJ"><b>🔗 Desde otra app del kit</b><span>Elegí el archivo de datos (.json) de otra app de FMA y traé su nómina.</span></div>
+   ${sh&&sh.personas?.length&&sh.app!=='Uniformes y EPP'?`<div class="kitopt" id="iS"><b>👥 Personal compartido</b><span>${sh.personas.length} personas cargadas en ${esc(sh.app||'otra app')} en este navegador.</span></div>`:''}
+   <div class="kitopt" id="iT"><b>⬇ Descargar plantilla</b><span>Excel con las columnas para completar, incluidas las prendas.</span></div></div>`,'',false);
+  $('#iX').onclick=()=>{closeModal();importPersonasXls()};$('#iJ').onclick=()=>{closeModal();importKitJson()};$('#iT').onclick=()=>{closeModal();plantillaU()};if($('#iS'))$('#iS').onclick=()=>{closeModal();importKitPersonas(sh.personas)};
+}
+function cardMarca(){const c=DB.config;return`<div class="card"><h3>Empresa y marca</h3><div class="fgrid"><label>Nombre de la empresa<input type="text" id="mN" value="${esc(c.empresa||'')}"></label><label>Color principal<input type="color" id="mP" value="${esc(c.color||'#374878')}"></label><label>Color de acento<input type="color" id="mA" value="${esc(c.color2||'#6A9E48')}"></label><label>Logo<input type="file" id="mL" accept="image/*"></label></div>${c.logo?`<img src="${c.logo}" style="max-height:40px;border:1px solid var(--line);border-radius:6px;padding:3px"> <button class="btn s d" id="mLx">Quitar logo</button>`:''}</div>
+  <div class="card"><h3>Demo y reinicio</h3><p class="small muted">${c.demo?'Estás en <b>modo demo</b> con datos ficticios.':'La demo muestra una empresa ficticia con kits y entregas.'}</p><div class="toolbar">${c.demo?'<button class="btn gold" id="mOwn">→ Usar con mi empresa</button>':''}<button class="btn" id="mDemo">Cargar la demo</button>${!c.demo?'<button class="btn d" id="mWipe">Borrar todo y empezar de cero</button>':''}</div><p class="small muted" style="margin:6px 0 0">Uniformes y EPP · Kit RRHH Pymes · FMA Gestión Humana</p></div>`}
+function bindMarca(){const c=DB.config;const u=()=>{save();render()};$('#mN').onchange=e=>{c.empresa=e.target.value.trim();u()};$('#mP').onchange=e=>{c.color=e.target.value;u()};$('#mA').onchange=e=>{c.color2=e.target.value;u()};$('#mL').onchange=async e=>{const f=e.target.files[0];if(f){c.logo=await imgData(f,320);u()}};if($('#mLx'))$('#mLx').onclick=()=>{c.logo='';u()};
+  if($('#mOwn'))$('#mOwn').onclick=startOwn;$('#mDemo').onclick=()=>{if(!confirm('Esto reemplaza TODOS los datos actuales por la demo. ¿Seguir?'))return;DB=JSON.parse(JSON.stringify(SEED));migrate();reindex();demoFill();fileHandle=null;save('Demo cargada');TAB='resumen';render()};
+  if($('#mWipe'))$('#mWipe').onclick=()=>{if(prompt('Se borran TODOS los datos (personal, prendas, kits, stock y entregas). Escribí BORRAR para confirmar')!=='BORRAR')return;const cfg={...DB.config};DB=JSON.parse(JSON.stringify(SEED));delete DB._demoFill;Object.assign(DB,{personas:[],prendas:[],kits:{invierno:{},verano:{}},grupos:{},kitSexo:{},entregas:[],stock:{},movimientos:[],pedidos:{},config:{...cfg,margen:0,demo:false}});migrate();reindex();save('Datos borrados');render()}}
+/* ---------- cargas masivas (kit) ---------- */
+function findPU(v){const s=String(v??'').trim(),n=nrm(s);if(!s)return null;return DB.personas.find(p=>p.legajo&&String(p.legajo)===s)||DB.personas.find(p=>nrm(p.nombre)===n)||(()=>{const w=n.split(/[\s,]+/).filter(x=>x.length>1);const c=DB.personas.filter(p=>w.every(x=>nrm(p.nombre).includes(x)));return c.length===1?c[0]:null})()}
+function importEntregasU(){pickU('.xlsx,.xls,.csv',async f=>{
+  let rows;try{rows=(await readRows(f)).filter(r=>r.some(c=>String(c).trim()))}catch(e){return alert(e.message)}
+  const H=(rows[0]||[]).map(nrm),ix=(...k)=>H.findIndex(h=>k.some(x=>h.startsWith(x)));
+  const iP=ix('legajo','apellido','nombre','empleado','colaborador'),iPr=ix('prenda','articulo','artículo','producto'),iT=ix('talle'),iM=ix('modelo'),iC=ix('cantidad','cant'),iF=ix('fecha');
+  if(iP<0||iPr<0||iT<0)return alert('El Excel necesita columnas: Legajo o Apellido y nombre, Prenda, Talle, Cantidad (y opcionales Modelo y Fecha).');
+  const ok=[],bad=[];for(const r of rows.slice(1)){const p=findPU(r[iP]),pr=DB.prendas.find(x=>nrm(x.nombre)===nrm(r[iPr]))||DB.prendas.find(x=>nrm(r[iPr])&&nrm(x.nombre).includes(nrm(r[iPr])));const t=nt(r[iT]),c=parseInt(iC>=0?r[iC]:1)||1;if(!p||!pr||!t){bad.push(r.join(' | '));continue}ok.push({p,pr,t,m:iM>=0?String(r[iM]||'').trim():'',c,f:iF>=0?(()=>{const v=String(r[iF]).trim();const m=v.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);return m?m[3]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0'):/^\d{4}-\d{2}-\d{2}/.test(v)?v.slice(0,10):hoy()})():hoy()})}
+  if(!ok.length)return alert('No se reconoció ninguna fila.\n'+bad.slice(0,8).join('\n'));
+  const c=camp();const desc=confirm(`Se van a registrar ${ok.length} entregas en la campaña “${c.nombre}”.${bad.length?`\n${bad.length} filas no se reconocieron (persona o prenda).`:''}\n\n¿Descontar del stock? (Aceptar = descuenta · Cancelar = solo historial, no toca el stock)`);
+  for(const x of ok){const k=keyFor(x.p,x.pr.id,x.t,x.m);regEntrega(c.id,x.p,x.pr.id,k,x.c,x.f,'Importado');if(!desc)addStock(k,x.c,'ajuste','Importación histórica (no descuenta)');if(!x.p.talles[x.pr.id])x.p.talles[x.pr.id]={talle:x.t,modelo:x.m}}
+  save(`${ok.length} entregas importadas`);render();
+})}
+function entregarFiltrados(ps){
+  const R=calc();const items=[];for(const p of ps)for(const i of R.perP[p.id]||[])if(i.pend>0&&i.k)items.push({p,i});
+  if(!items.length)return alert('No hay prendas pendientes con talle cargado en este filtro.');
+  const sinStock=items.filter(x=>stk(x.i.k)<x.i.pend).length;
+  if(!confirm(`Registrar la entrega de ${sum(items.map(x=>x.i.pend))} prendas a ${new Set(items.map(x=>x.p.id)).size} personas (fecha de hoy).${sinStock?`\n⚠ ${sinStock} ítems no tienen stock suficiente y quedarán en negativo.`:''}\n¿Seguir?`))return;
+  for(const{p,i}of items)regEntrega(R.c.id,p,i.fid,i.k,i.pend,hoy(),'Entrega masiva');save('Entrega masiva registrada');render();
+}
+function importKitsU(){pickU('.xlsx,.xls,.csv',async f=>{
+  let rows;try{rows=(await readRows(f)).filter(r=>r.some(c=>String(c).trim()))}catch(e){return alert(e.message)}
+  const t=UI.kitTemp,H=(rows[0]||[]).map(nrm);const iG=H.findIndex(h=>/^(puesto|grupo|kit)/.test(h));if(iG<0)return alert('Falta la columna “Puesto” (o “Puesto de uniforme”). El resto de las columnas tienen que llamarse como las prendas.');
+  const cols=DB.prendas.map(p=>({p,i:H.findIndex(h=>h===nrm(p.nombre))})).filter(x=>x.i>=0);if(!cols.length)return alert('Ninguna columna coincide con el nombre de una prenda del catálogo.');
+  let n=0;for(const r of rows.slice(1)){let g=String(r[iG]||'').trim();if(!g)continue;let sx='';const m=g.match(/^(.*?)\s*[·|]\s*(hombres|mujeres|H|M)$/i);if(m){g=m[1].trim();sx=/^(h|hombres)$/i.test(m[2])?'|H':'|M'}
+    const keys=sx?[g+sx]:porSexoG(g)?[g+'|H',g+'|M']:[g];for(const k of keys){const kit=DB.kits[t][k]=DB.kits[t][k]||{};for(const{p,i}of cols){const q=parseInt(r[i])||0;if(q)kit[p.id]=q;else delete kit[p.id]}}n++}
+  save(`${n} kits de ${t} importados`);render();
+})}
+
+/* aviso persistente: datos solo en el navegador */
+function avisoArchivoU(){let b=document.getElementById('avArch');const mostrar=!DB.config.demo&&!fileHandle&&!!window.showSaveFilePicker;
+  if(!mostrar){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='avArch';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:900;background:#7a4b00;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);font:13px/1.4 system-ui,sans-serif;display:flex;gap:12px;align-items:center;max-width:92vw';
+    b.innerHTML='<span>⚠️ Tus datos están <b>solo en este navegador</b>: si se borra el historial, se pierden.</span><button style="background:#fff;color:#7a4b00;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer">Crear archivo de datos</button>';
+    b.querySelector('button').onclick=async()=>{await linkNewFile();avisoArchivoU()};document.body.appendChild(b)}}
+setInterval(avisoArchivoU,4000);setTimeout(avisoArchivoU,1500);
+
+
+/* ===== modo demo online ===== */
+window.KIT_DEMO_ONLINE=true;
+function comprarKit(){location.href='/kit-rrhh#comprar'}
+function avisoComprar(){try{closeModal()}catch(e){}const bg=document.getElementById('modalBg'),m=document.getElementById('modal');
+  if(!bg||!m||typeof modal!=='function'){if(confirm('Esta es la demo online. Para usar la app con tu empresa, comprá el kit completo ($19.000). ¿Ir a comprar?'))comprarKit();return}
+  modal('Esto es la demo online',`<p style="margin-top:0">Acá podés probar todo con la empresa de ejemplo. Para cargar <b>tu</b> empresa, tu personal y guardar tus datos en tu computadora, necesitás el kit.</p><ul style="line-height:1.7;margin:0 0 4px 18px;padding:0"><li><b>15 apps</b> de RRHH listas para usar</li><li>Funcionan <b>sin internet</b> y tus datos no salen de tu PC</li><li>Pago único <b>$19.000</b> · actualizaciones gratis por mail</li></ul>`,`<button class="btn" data-close>Seguir probando</button><a class="btn p" href="/kit-rrhh#comprar" target="_top" style="text-decoration:none">Comprar el kit</a>`,'sm');document.querySelectorAll('#modal [data-close]').forEach(b=>b.onclick=closeModal)}
+startOwn=function(){avisoComprar()};openFile=async function(){avisoComprar()};linkNewFile=async function(){avisoComprar()};avisoArchivoU=function(){};
+const FRESH=!localStorage.getItem(LS_KEY);load();demoFill();render();if(FRESH)welcomeU();
+(async()=>{const h=await idbGet(KITNS+'_fh');if(h&&!DB.config.demo){try{if((await h.queryPermission({mode:'readwrite'}))==='granted'){await reconnect(h)}else{const el=$('#saveStatus');el.textContent='Tocá “Guardar” para reconectar '+h.name;el.className='status warn'}}catch(e){}}})();
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+/* Kit RRHH Pymes · estilos propios de /kit-rrhh */
+.khero { padding-bottom: 40px; }
+.kprice-chip { display: inline-flex; align-items: baseline; gap: 10px; margin: 6px 0 26px; padding: 10px 18px; border-radius: var(--radius-full);
+  background: rgba(106,158,72,.12); border: 1px solid var(--border-green); color: var(--text-secondary); font-size: 14px; }
+.kprice-chip b { font-size: 24px; color: #fff; letter-spacing: -.02em; }
+.kprice-chip .old, .kbig .old { text-decoration: line-through; color: var(--text-muted); font-weight: 600; }
+.kshot { margin: 46px auto 0; max-width: 1040px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border-bright);
+  box-shadow: 0 30px 80px rgba(0,0,0,.55); background: #0b1220; }
+.kshot img { display: block; width: 100%; height: auto; }
+.kbar { display: flex; gap: 7px; padding: 11px 14px; background: #121b2e; border-bottom: 1px solid var(--border); }
+.kbar i { width: 11px; height: 11px; border-radius: 50%; background: #33415f; display: block; }
+.kpain h3 { font-size: 18px; margin-bottom: 8px; }
+.kpain p { font-size: 14.5px; }
+.kgroup { margin-bottom: 30px; }
+.kgroup-h { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.ktag { font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--green-light); }
+.ksub { color: var(--text-secondary); font-size: 14px; }
+.kapps { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.kapp { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; padding: 20px; border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, var(--bg-card) 0%, var(--bg-card-2) 100%); border: 1px solid var(--border); transition: transform .2s, border-color .2s; }
+.kapp:hover { transform: translateY(-3px); border-color: var(--border-green); }
+.kapp h3 { font-size: 16.5px; color: var(--text-primary); }
+.kapp p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.55; flex: 1; }
+.kdemo { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--green-light); margin-top: 6px; }
+.kdemo svg { width: 15px; height: 15px; }
+.kgal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.kgal figure { margin: 0; }
+.kgal img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--border-bright); box-shadow: 0 12px 34px rgba(0,0,0,.4); }
+.kgal figcaption { font-size: 13.5px; color: var(--text-secondary); margin-top: 9px; }
+@media (max-width: 900px) { .kgal { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .kgal { grid-template-columns: 1fr; } }
+.kcols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+@media (max-width: 860px) { .kcols { grid-template-columns: 1fr; } }
+.kincl { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 13px; }
+.kincl li { display: flex; gap: 11px; align-items: flex-start; font-size: 15px; color: var(--text-secondary); line-height: 1.55; }
+.kincl li b { color: var(--text-primary); }
+.kincl svg { width: 19px; height: 19px; flex: none; margin-top: 2px; color: var(--green-light); }
+.kbuy { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; padding: 40px; border-radius: var(--radius-xl);
+  background: linear-gradient(150deg, rgba(55,72,120,.35), rgba(15,24,41,.9)); border: 1px solid var(--border-green); box-shadow: var(--shadow-lg); }
+@media (max-width: 860px) { .kbuy { grid-template-columns: 1fr; padding: 26px; } }
+.kbuy h2 { font-size: 28px; margin: 6px 0 12px; letter-spacing: -.02em; }
+.kbig { display: flex; align-items: baseline; gap: 14px; }
+.kbig b { font-size: 52px; letter-spacing: -.04em; color: #fff; line-height: 1; }
+.kbig .old { font-size: 22px; }
+.kpago { color: var(--green-light); font-weight: 600; margin-top: 8px; }
+.kform { display: grid; gap: 14px; align-content: start; }
+.kform label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.kform small { font-weight: 400; color: var(--text-secondary); }
+.kform input:not([type=checkbox]), .kform textarea { width: 100%; padding: 13px 15px; border-radius: 12px; border: 1px solid var(--border-bright);
+  background: rgba(8,13,26,.7); color: var(--text-primary); font: inherit; font-size: 15px; }
+.kform input:focus, .kform textarea:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(106,158,72,.2); }
+.kform .kchk { display: flex; gap: 10px; align-items: center; font-weight: 500; color: var(--text-secondary); }
+.kform .kchk input { width: 18px; height: 18px; accent-color: var(--green); }
+.kform .kchk a, .knote a { color: var(--green-light); }
+.kform .btn { justify-content: center; width: 100%; }
+.kform .btn:disabled { opacity: .65; cursor: wait; }
+.knote { font-size: 13px; color: var(--text-secondary); line-height: 1.5; min-height: 1em; }
+.knote.kerr { color: #ff8f8f; font-weight: 600; }
+.kfaq { max-width: 820px; margin: 0 auto; display: grid; gap: 10px; }
+.kfaq details { border: 1px solid var(--border); border-radius: 14px; background: rgba(15,24,41,.55); padding: 0 20px; }
+.kfaq summary { cursor: pointer; padding: 17px 0; font-weight: 700; color: var(--text-primary); list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+.kfaq summary::after { content: '+'; color: var(--green-light); font-size: 20px; line-height: 1; }
+.kfaq details[open] summary::after { content: '–'; }
+.kfaq summary::-webkit-details-marker { display: none; }
+.kfaq p { color: var(--text-secondary); padding: 0 0 18px; line-height: 1.65; font-size: 15px; }
+.kfaq a { color: var(--green-light); }
+.ksimple { max-width: 760px; padding-top: 60px; }
+.kmsg h1, .ktxt h1 { font-size: 28px; margin-bottom: 14px; letter-spacing: -.02em; }
+.kmsg p, .ktxt p { color: var(--text-secondary); line-height: 1.7; margin-bottom: 12px; }
+.kmsg b, .ktxt b { color: var(--text-primary); }
+.kmsg h3, .ktxt h3 { margin: 22px 0 8px; font-size: 17px; }
+.kmsg ol { color: var(--text-secondary); line-height: 1.8; padding-left: 20px; }
+.kmsg a, .ktxt a { color: var(--green-light); }
+.kdim { font-size: 14px; }
+.kok { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 800;
+  background: rgba(106,158,72,.18); border: 1px solid var(--border-green); color: var(--green-light); margin-bottom: 16px; }
+.site-footer .arrep { font-weight: 700; }

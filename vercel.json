@@ -56,6 +56,16 @@
       "source": "/cv-analizador/:path*",
       "destination": "/analizador-cv/:path*",
       "permanent": false
+    },
+    {
+      "source": "/kit",
+      "destination": "/kit-rrhh",
+      "permanent": false
+    },
+    {
+      "source": "/arrepentimiento",
+      "destination": "/kit-rrhh/arrepentimiento",
+      "permanent": false
     }
   ],
   "headers": [
@@ -84,6 +94,28 @@
           "value": "no-store, max-age=0"
         }
       ]
+    },
+    {
+      "source": "/kit-rrhh/admin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/kit-rrhh/demo/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ],
   "functions": {
@@ -95,6 +127,24 @@
     },
     "api/informe/[id].js": {
       "maxDuration": 10
+    },
+    "api/kit-webhook.js": {
+      "maxDuration": 60
+    },
+    "api/kit-admin.js": {
+      "maxDuration": 60
+    },
+    "api/kit-checkout.js": {
+      "maxDuration": 15
+    },
+    "api/kit-descarga.js": {
+      "maxDuration": 15
+    },
+    "api/kit-subir.js": {
+      "maxDuration": 15
+    },
+    "api/kit-arrepentimiento.js": {
+      "maxDuration": 15
     }
   },
   "cleanUrls": true,
