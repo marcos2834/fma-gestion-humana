@@ -41,6 +41,17 @@ export default async function handler(req, res) {
         if (r?.error) return res.status(500).json({ error: r.error.message || 'No se pudo enviar' });
         return res.json({ ok: true });
       }
+      case 'editar': {
+        const c = await leerCliente(String(b.id));
+        if (!c) return res.status(404).json({ error: 'No existe esa compra' });
+        if (b.email !== undefined) { const e = limpiar(b.email, 120).toLowerCase(); if (!emailValido(e)) return res.status(400).json({ error: 'Email inválido' }); c.emailAnterior = c.emailAnterior || c.email; c.email = e; }
+        if (b.nombre !== undefined) c.nombre = limpiar(b.nombre, 80);
+        if (b.empresa !== undefined) c.empresa = limpiar(b.empresa, 100);
+        await guardarCliente(c);
+        let mail = null;
+        if (b.reenviar) { const r = await mailCompra(c); mail = r?.error ? (r.error.message || 'error') : 'ok'; }
+        return res.json({ ok: true, mail });
+      }
       case 'estadoCliente': {
         const c = await leerCliente(String(b.id));
         if (!c) return res.status(404).json({ error: 'No existe esa compra' });
