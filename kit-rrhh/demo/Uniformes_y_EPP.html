@@ -1198,9 +1198,12 @@ function avisoArchivoU(){let b=document.getElementById('avArch');const mostrar=!
     b.querySelector('button').onclick=async()=>{await linkNewFile();avisoArchivoU()};document.body.appendChild(b)}}
 setInterval(avisoArchivoU,4000);setTimeout(avisoArchivoU,1500);
 
+/* link al instructivo en el pie del menú */
+setTimeout(()=>{const f=document.querySelector('.side-foot');if(f&&!f.querySelector('.manual-link')){const a=document.createElement('a');a.href=(window.KIT_MANUAL_BASE||'Instructivos/')+'Instructivo_Uniformes_y_EPP.pdf';a.target='_blank';a.rel='noopener';a.className='manual-link';a.textContent='📘 Instructivo de uso (PDF)';a.style.cssText='display:inline-block;margin:6px 0 2px;color:inherit;font-weight:600;text-decoration:none;border-bottom:1px dashed currentColor';f.appendChild(document.createElement('br'));f.appendChild(a)}},300);
+
 
 /* ===== modo demo online ===== */
-window.KIT_DEMO_ONLINE=true;
+window.KIT_DEMO_ONLINE=true;window.KIT_MANUAL_BASE='/kit-rrhh/instructivos/';
 function comprarKit(){location.href='/kit-rrhh#comprar'}
 function avisoComprar(){try{closeModal()}catch(e){}const bg=document.getElementById('modalBg'),m=document.getElementById('modal');
   if(!bg||!m||typeof modal!=='function'){if(confirm('Esta es la demo online. Para usar la app con tu empresa, comprá el kit completo ($19.000). ¿Ir a comprar?'))comprarKit();return}
