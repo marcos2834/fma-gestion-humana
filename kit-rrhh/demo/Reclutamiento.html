@@ -254,6 +254,8 @@ tr.click{cursor:pointer} tbody tr{transition:background .12s} tbody tr:hover td{
 .onode .cnt{font-size:10.5px;background:var(--p-soft);color:var(--p);border-radius:8px;padding:1px 7px;font-weight:700}
 .onode.vac{border-top-color:var(--warn);border-style:dashed}
 .drop{border:2px dashed #cfd4de;border-radius:12px;padding:26px;text-align:center;color:var(--ink-3);cursor:pointer;transition:all .15s}
+.drop svg{width:34px;height:34px;display:block;margin:0 auto}
+.drop h3{justify-content:center}
 .drop:hover,.drop.over{border-color:var(--p);background:var(--p-soft);color:var(--p)}
 .stars{display:inline-flex;gap:3px}
 .stars button{width:30px;height:30px;border-radius:7px;border:1px solid #d9dce4;background:#fff;cursor:pointer;font-weight:700;color:var(--ink-3)}
@@ -287,12 +289,200 @@ const KK=k=>'fmakit_'+KITNS+'_'+k;
 /* trae datos guardados con la clave vieja (versión sin carpetas) la primera vez y la libera */
 function kitMigrar(nueva,vieja){try{if(localStorage.getItem(nueva)===null){const v=localStorage.getItem(vieja);if(v!==null){localStorage.setItem(nueva,v);localStorage.removeItem(vieja)}}}catch(e){}}
 
+/* =====================================================================
+   Kit RRHH Pymes · usuarios, registro de actividad y trabajo en equipo
+   - Cada persona se identifica con su nombre (queda en este navegador).
+   - Cada cambio queda anotado: quién, cuándo, en qué sección y qué hizo.
+   - Guardar / Actualizar fusionan registro por registro con el archivo
+     compartido: gana el cambio más nuevo, nada se pisa entero.
+   Todo es local: no hay servidores ni conexión a internet.
+   ===================================================================== */
+const KS={
+  cfg:null,_ref:null,_sh:null,_t:null,lastMod:0,
+  IGN:['meta','_sync','bitacora','usuarios','savedAt','cicloActivo','encActiva','campaniaActiva'],
+  MAXLOG:2000,
+  ign(k){return KS.IGN.includes(k)||((KS.cfg&&KS.cfg.ignorar)||[]).includes(k)},
+  SECC:{personas:'Personal',empresa:'Datos de la empresa',config:'Configuración',param:'Parámetros',esc:'Escalas salariales',
+    ausencias:'Ausencias',tiposAus:'Tipos de ausencia',solicitudes:'Vacaciones y licencias',pendientes:'Saldos pendientes',licTipos:'Tipos de licencia',
+    conceptos:'Conceptos de novedades',periodos:'Novedades del período',vtos:'Vencimientos',tiposVto:'Tipos de vencimiento',docs:'Documentos del legajo',legajo:'Legajo',
+    cursos:'Cursos',sesiones:'Capacitaciones dictadas',habs:'Habilitaciones',poli:'Polivalencia',plantillas:'Plantillas de ingreso/egreso',procesos:'Ingresos y egresos',
+    busquedas:'Búsquedas',candidatos:'Candidatos',puestos:'Puestos',vacantes:'Vacantes',altas:'Altas proyectadas',bajas:'Bajas proyectadas',
+    turnos:'Turnos',plan:'Planificación de turnos',fich:'Fichadas',eventos:'Accidentes e incidentes',acciones:'Acciones correctivas',horas:'Horas trabajadas',
+    sanciones:'Sanciones',motivos:'Motivos',modelos:'Modelos de nota',encuestas:'Encuestas',respuestas:'Respuestas',planes:'Planes de acción',
+    ciclos:'Ciclos de evaluación',evaluaciones:'Evaluaciones',evals:'Evaluaciones',comps:'Competencias',competencias:'Competencias',objetivos:'Objetivos',feriados:'Feriados',
+    prendas:'Prendas',entregas:'Entregas',stock:'Inventario',kits:'Kits por puesto',grupos:'Grupos',campanias:'Campañas',compras:'Compras'},
+  IC:{save:'<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>',
+    refresh:'<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/>',
+    xls:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m8 13 4 5m0-5-4 5"/>'},
+  ic(n){return`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${KS.IC[n]||''}</svg>`},
+  css(){if(document.getElementById('ksCss'))return;const st=document.createElement('style');st.id='ksCss';st.textContent=`.kschip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line,#ddd);background:#fff;border-radius:20px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;color:inherit}
+.kschip:hover{box-shadow:0 2px 8px rgba(0,0,0,.08)}.kschip b{font-weight:700}.kschip .kschip-c{font-size:11px;opacity:.6;text-decoration:underline}
+.kschip.anon{border-style:dashed;opacity:.85}.kschip-ic{font-size:13px}
+@media print{.kschip{display:none!important}}`;document.head.appendChild(st)},
+  /* ---------- usuario de este navegador ---------- */
+  ukey(){return KK('usuario')},
+  usuario(){try{return JSON.parse(localStorage.getItem(KS.ukey())||'null')}catch(e){return null}},
+  nombre(){const u=KS.usuario();return u&&u.nombre||''},
+  setUsuario(nombre,area){nombre=String(nombre||'').trim().replace(/\s+/g,' ');if(!nombre)return;const ant=KS.nombre();
+    try{localStorage.setItem(KS.ukey(),JSON.stringify({nombre,area:String(area||'').trim()}))}catch(e){}
+    const D=KS.cfg.getDB();D.usuarios=D.usuarios||[];if(!D.usuarios.includes(nombre))D.usuarios.push(nombre);
+    KS.log('sistema',ant&&ant!==nombre?'Cambio de usuario: antes '+ant:'Se identificó en este equipo','Usuarios');KS.cfg.persist();KS.renderChip()},
+  pedirUsuario(cb,texto){const D=KS.cfg.getDB();const u=KS.usuario()||{};
+    const prev=[...new Set([...(D.usuarios||[]),...(D.bitacora||[]).map(e=>e.por)])].filter(x=>x&&x!=='(sin identificar)').sort((a,b)=>a.localeCompare(b)).slice(0,24);
+    modal('¿Quién está usando la app?',`<p class="small" style="margin-top:0">${texto||'Escribí tu nombre. Así queda registrado <b>quién hizo cada cambio</b> en el registro de actividad. No hace falta contraseña: el nombre queda guardado en este navegador.'}</p>
+      ${prev.length?`<div class="small muted" style="margin:8px 0 4px">Usuarios que ya trabajaron con estos datos:</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${prev.map(n=>`<button class="btn s" data-un="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
+      <div class="fgrid"><label>Tu nombre y apellido<input type="text" id="ksN" value="${esc(u.nombre||'')}" placeholder="Ej.: Laura Gómez" maxlength="60"></label>
+      <label>Área o puesto (opcional)<input type="text" id="ksA" value="${esc(u.area||'')}" placeholder="Ej.: RRHH" maxlength="40"></label></div>`,
+      `<button class="btn" data-close>Ahora no</button><button class="btn p" id="ksOk">Confirmar</button>`,'sm');
+    document.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{$('#ksN').value=b.dataset.un;$('#ksN').focus()});
+    const ok=()=>{const n=$('#ksN').value.trim();if(n.length<2){$('#ksN').focus();return}KS.setUsuario(n,$('#ksA').value);closeModal();toast('Hola, '+n.split(' ')[0]+'. Tus cambios quedan registrados con tu nombre.');if(cb)cb()};
+    $('#ksOk').onclick=ok;$('#ksN').onkeydown=e=>{if(e.key==='Enter')ok()};setTimeout(()=>$('#ksN')&&$('#ksN').focus(),60)},
+  conUsuario(cb){if(KS.nombre())return cb();KS.pedirUsuario(cb,'Antes de guardar, decinos quién sos: el nombre queda en el <b>registro de actividad</b> junto a cada cambio. No hace falta contraseña.')},
+  chipHTML(){const n=KS.nombre();return n?`<span class="kschip-ic">👤</span><b>${esc(n.split(' ')[0])}</b><span class="kschip-c">cambiar</span>`:'<span class="kschip-ic">👤</span><b>Identificarse</b>'},
+  renderChip(){const c=document.getElementById('userChip');if(!c)return;c.innerHTML=KS.chipHTML();c.title=KS.nombre()?'Usuario: '+KS.nombre()+' · tocá para cambiar':'Identificate para que tus cambios queden registrados';c.classList.toggle('anon',!KS.nombre())},
+  /* ---------- registro de actividad ---------- */
+  log(accion,txt,seccion,n){const D=KS.cfg.getDB();if(!D)return;D.bitacora=D.bitacora||[];const por=KS.nombre()||'(sin identificar)',ts=new Date().toISOString();
+    const u=D.bitacora[0];
+    if(u&&u.por===por&&u.accion===accion&&u.sec===(seccion||'')&&u.txt===txt&&accion!=='sistema'&&(Date.parse(ts)-Date.parse(u.ts))<10*60000){u.ts=ts;u.veces=(u.veces||1)+1;return}
+    D.bitacora.unshift({id:uid('b'),ts,por,app:KS.cfg.appName,accion,sec:seccion||'',txt:String(txt||'').slice(0,400),n:n||1});
+    if(D.bitacora.length>KS.MAXLOG)D.bitacora.length=KS.MAXLOG},
+  /* ---------- unidades: cada registro es una unidad con su sello de tiempo ---------- */
+  esObj:v=>v&&typeof v==='object'&&!Array.isArray(v),
+  esLista:v=>Array.isArray(v)&&v.every(x=>KS.esObj(x)&&x.id!==undefined&&x.id!==null&&x.id!==''),
+  unidades(D){const out=new Map();const rec=(v,p,d)=>{
+      if(d>0&&KS.esLista(v)){for(const x of v)out.set(p+'/#'+x.id,JSON.stringify(x));return}
+      if(KS.esObj(v)&&d<3){for(const k in v){if(d===0&&KS.ign(k))continue;rec(v[k],d?p+'/'+k:k,d+1)}return}
+      out.set(p,JSON.stringify(v))};rec(D,'',0);return out},
+  stamp(){return Date.now().toString(36).padStart(9,'0')},
+  sync(D){D._sync=D._sync||{};D._sync.st=D._sync.st||{};D._sync.bo=D._sync.bo||{};return D._sync},
+  init(){const D=KS.cfg.getDB();KS._ref=D;KS._sh=KS.unidades(D);KS.sync(D)},
+  touch(){clearTimeout(KS._t);KS._t=setTimeout(()=>KS.flush(),1200)},
+  /* compara contra la última foto: sella lo que cambió y lo anota en el registro */
+  dic(D){const m={};for(const k in D){const v=D[k];if(k==='personas'||KS.ign(k)||!KS.esLista(v))continue;for(const x of v){const n=x.nombre||x.titulo||x.label||x.desc;if(n&&typeof n==='string')m[String(x.id)]=n}}return m},
+  flush(){clearTimeout(KS._t);const D=KS.cfg.getDB();if(!D)return;KS._dic=KS.dic(D);
+    if(D!==KS._ref||!KS._sh){KS.init();return}
+    const now=KS.unidades(D),old=KS._sh,s=KS.sync(D),t=KS.stamp(),grp={};let hubo=false;
+    const add=(acc,p,val)=>{const sec=KS.seccion(p);const k=sec+'|'+acc;(grp[k]=grp[k]||{sec,acc,l:[]}).l.push(KS.etiqueta(p,val))};
+    for(const[p,v]of now){const o=old.get(p);if(o===v)continue;hubo=true;s.st[p]=t;delete s.bo[p];add(o===undefined?'alta':'cambio',p,v)}
+    for(const[p,o]of old)if(!now.has(p)){hubo=true;s.bo[p]=t;delete s.st[p];add('baja',p,o)}
+    KS._sh=now;if(!hubo)return;
+    for(const g of Object.values(grp)){const l=[...new Set(g.l.filter(Boolean))];const V={alta:['Alta','altas'],cambio:['Cambio','cambios'],baja:['Baja','bajas']}[g.acc];
+      const txt=g.l.length===1?(l[0]||''):g.l.length+' '+V[1]+(l.length?': '+l.slice(0,4).join(' · ')+(l.length>4?' y '+(l.length-4)+' más':''):'');
+      KS.log(g.acc,txt,g.sec,g.l.length)}
+    KS.podar(s);KS.cfg.persist()},
+  podar(s){const lim=(Date.now()-200*864e5).toString(36).padStart(9,'0');for(const k in s.bo)if(s.bo[k]<lim)delete s.bo[k]},
+  seccion(p){const k=p.split('/')[0];return(KS.cfg.secciones||{})[k]||KS.SECC[k]||(k.charAt(0).toUpperCase()+k.slice(1))},
+  etiqueta(p,val){let v=null;try{v=JSON.parse(val)}catch(e){}const seg=p.split('/');const per=KS.cfg.persona||(()=>null);const parts=[];
+    const pid=v&&KS.esObj(v)?(v.pid??v.personaId??v.persona??v.idPersona??v.emp??v.empleado??v.pers):null;
+    let pn=pid?per(pid):null;if(!pn)for(const x of seg){const q=per(x.replace(/^#/,''));if(q){pn=q;break}}
+    if(seg[0]==='personas'&&v&&v.nombre)pn=v.nombre+(v.legajo?' (leg. '+v.legajo+')':'');
+    if(pn)parts.push(pn);
+    const dic=KS._dic||{};const tr=x=>typeof x==='string'||typeof x==='number'?(dic[String(x)]||(/^(?=.*\d)[0-9a-z]{8,}$/i.test(String(x))?'':String(x))):'';
+    if(KS.esObj(v)){const bueno=x=>{const t=tr(x);return t&&!(/^[a-z0-9_]{1,6}$/.test(t)&&!dic[String(x)])?t:''};let d=v.nombre&&seg[0]!=='personas'?v.nombre:'';if(!d)for(const c of['titulo','concepto','tipo','motivo','curso','cursoId','busqueda','prenda','puesto','descripcion','desc','txt','dim']){d=bueno(v[c]);if(d)break}if(d&&typeof d==='string'&&!parts.includes(d))parts.push(d.slice(0,50))
+      const f=v.fecha||v.desde||v.fini||v.inicio||v.ingreso;if(f&&/^\d{4}-\d\d/.test(f))parts.push(fmtF(String(f).slice(0,10)))}
+    for(const x of seg.slice(1))if(/^\d{4}-\d\d(-\d\d)?$/.test(x)&&!parts.includes(fmtF(x))){parts.push(x.length===7&&typeof ymLabel==='function'?ymLabel(x):fmtF(x));break}
+    if(!parts.length){const xs=seg.slice(1).map(x=>x.replace(/^#/,'')).filter(x=>!/^(?=.*\d)[0-9a-z]{8,}$/i.test(x)).map(x=>dic[x]||x.replace(/([a-z])([A-Z])/g,'$1 $2'));if(xs.length)parts.push(xs.join(' · '))}
+    return parts.join(' · ')},
+  /* ---------- fusión ---------- */
+  merge(L,R){L=JSON.parse(JSON.stringify(L));const sL=KS.sync(L),sR=KS.sync(R||{});let deR=0,deL=0;
+    const stl=p=>sL.st[p]||'',str=p=>sR.st[p]||'';
+    const pick=(l,r,p)=>{const a=JSON.stringify(l),b=JSON.stringify(r);if(a===b)return l;const tl=stl(p),tr=str(p);if(tr>tl){deR++;return r}deL++;return l};
+    const filtra=(v,p,d,bo,stv,lado)=>{ /* parte que existe de un solo lado: se saca lo que el otro borró después */
+      if(d>0&&KS.esLista(v)){return v.filter(x=>{const q=p+'/#'+x.id;const borr=(bo[q]||'')>(stv(q)||'')&&bo[q];if(borr){lado==='R'?deL++:deR++;return false}lado==='R'?deR++:deL++;return true})}
+      if(KS.esObj(v)&&d<3){const o={};for(const k in v){const f=filtra(v[k],p+'/'+k,d+1,bo,stv,lado);if(f!==undefined)o[k]=f}return o}
+      if((bo[p]||'')>(stv(p)||'')&&bo[p]){lado==='R'?deL++:deR++;return undefined}lado==='R'?deR++:deL++;return v};
+    const rec=(l,r,p,d)=>{
+      if(d>0&&Array.isArray(l)&&Array.isArray(r)&&KS.esLista(l)&&KS.esLista(r)){const mr=new Map(r.map(x=>[String(x.id),x])),out=[],vis=new Set();
+        for(const x of l){const q=p+'/#'+x.id;vis.add(String(x.id));if(mr.has(String(x.id)))out.push(pick(x,mr.get(String(x.id)),q));else if((sR.bo[q]||'')>stl(q)&&sR.bo[q])deR++;else{out.push(x);if(stl(q))deL++}}
+        for(const x of r)if(!vis.has(String(x.id))){const q=p+'/#'+x.id;if((sL.bo[q]||'')>str(q)&&sL.bo[q])deL++;else{out.push(x);deR++}}
+        return out}
+      if(KS.esObj(l)&&KS.esObj(r)&&d<3){const out={};const ks=[...new Set([...Object.keys(l),...Object.keys(r)])];
+        for(const k of ks){if(d===0&&KS.ign(k)){if(k in l)out[k]=l[k];continue}const q=d?p+'/'+k:k;
+          if(k in l&&k in r)out[k]=rec(l[k],r[k],q,d+1);
+          else if(k in l){const f=filtra(l[k],q,d+1,sR.bo,stl,'L');if(f!==undefined)out[k]=f}
+          else{const f=filtra(r[k],q,d+1,sL.bo,str,'R');if(f!==undefined)out[k]=f}}
+        return out}
+      return pick(l,r,p)};
+    const out=rec(L,R||{},'',0);
+    /* sellos y borrados: queda el más nuevo de cada lado */
+    const s=out._sync={...sL,st:{...sL.st},bo:{...sL.bo}};
+    for(const k in sR.st)if((sR.st[k]||'')>(s.st[k]||''))s.st[k]=sR.st[k];
+    for(const k in sR.bo)if((sR.bo[k]||'')>(s.bo[k]||''))s.bo[k]=sR.bo[k];
+    for(const k in s.bo)if(s.st[k]&&s.st[k]>=s.bo[k])delete s.bo[k];else delete s.st[k];
+    const bit=new Map();for(const e of[...(L.bitacora||[]),...((R&&R.bitacora)||[])])if(e&&e.id&&!bit.has(e.id))bit.set(e.id,e);
+    out.bitacora=[...bit.values()].sort((x,y)=>(y.ts||'').localeCompare(x.ts||'')).slice(0,KS.MAXLOG);
+    out.usuarios=[...new Set([...(L.usuarios||[]),...((R&&R.usuarios)||[])])].filter(Boolean).sort((a,b)=>a.localeCompare(b));
+    KS.podar(s);
+    return{estado:out,deR,deL,guardado:(R&&R._sync&&R._sync.guardado)||null}},
+  /* trae lo del archivo (R) a lo de este navegador. Devuelve cuántos cambios vinieron de afuera */
+  /* ¿hay cambios propios que el archivo todavía no tiene? (guardado simultáneo o copia en conflicto) */
+  falta(D,R){const a=KS.sync(D),b=(R&&R._sync)||{},st=b.st||{},bo=b.bo||{};const visto=k=>{const x=st[k]||'',y=bo[k]||'';return x>y?x:y};
+    for(const k in a.st)if(a.st[k]>visto(k))return true;for(const k in a.bo)if(a.bo[k]>visto(k))return true;return false},
+  integrar(R){KS.flush();const D=KS.cfg.getDB();KS.pend=KS.falta(D,R);const sid=R&&R._sync&&R._sync.saveId;
+    if(sid&&D._sync&&D._sync.saveId===sid)return 0;
+    const m=KS.merge(D,R);
+    if(m.deR>0){m.estado._sync.saveId=D._sync&&D._sync.saveId;KS.cfg.setDB(m.estado);KS.init()}
+    else{const n=KS.cfg.getDB();n.bitacora=m.estado.bitacora;n.usuarios=m.estado.usuarios;n._sync.st=m.estado._sync.st;n._sync.bo=m.estado._sync.bo;KS.init()}
+    if(sid){const s=KS.cfg.getDB()._sync;s.saveId=sid;if(R._sync.guardado&&(!s.guardado||R._sync.guardado.ts>s.guardado.ts))s.guardado=R._sync.guardado}
+    return m.deR},
+  /* se llama justo antes de escribir el archivo compartido */
+  sellarGuardado(){const D=KS.cfg.getDB();const s=KS.sync(D);s.saveId=uid('s');s.guardado={ts:new Date().toISOString(),por:KS.nombre()||'(sin identificar)',app:KS.cfg.appName};return s.guardado},
+  ocupado(){if(document.getElementById('modalBg')?.classList.contains('on'))return true;const a=document.activeElement;return!!(a&&a.closest&&a.closest('#view')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))},
+  fh(ts){if(!ts)return'';const d=new Date(ts);return d.toLocaleDateString('es-AR')+' '+d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false})},
+  /* ---------- pantalla "Actividad" ---------- */
+  vista(el,opts){opts=opts||{};const D=KS.cfg.getDB();const B=D.bitacora||[];const g=(D._sync||{}).guardado;
+    const F=KS._f=KS._f||{u:'',s:'',q:'',d:'',h:''};
+    const users=[...new Set(B.map(e=>e.por))].sort((a,b)=>a.localeCompare(b));const secs=[...new Set(B.map(e=>e.sec).filter(Boolean))].sort();
+    const st={};for(const e of B){const x=st[e.por]=st[e.por]||{n:0,ult:'',pri:''};x.n+=e.n||1;if(e.ts>x.ult)x.ult=e.ts;if(!x.pri||e.ts<x.pri)x.pri=e.ts}
+    const filt=B.filter(e=>(!F.u||e.por===F.u)&&(!F.s||e.sec===F.s)&&(!F.d||e.ts.slice(0,10)>=F.d)&&(!F.h||e.ts.slice(0,10)<=F.h)&&(!F.q||nrm(e.txt+' '+e.sec+' '+e.por).includes(nrm(F.q))));
+    const AC={alta:['Alta','ok'],cambio:['Cambio','b'],baja:['Baja','bad'],sistema:['Sistema','']};
+    const nom=KS.nombre(),u=KS.usuario()||{};
+    el.innerHTML=`<div class="grid g2" style="margin-bottom:14px">
+      <div class="card"><h3>Quién está usando la app</h3>
+        <p style="margin:6px 0 10px">${nom?`<b style="font-size:16px">${esc(nom)}</b>${u.area?` <span class="muted">· ${esc(u.area)}</span>`:''}`:'<span class="muted">Nadie identificado en este equipo. Los cambios quedan como “(sin identificar)”.</span>'}</p>
+        <button class="btn${nom?'':' p'}" id="ksCh">👤 ${nom?'Cambiar de usuario':'Identificarme'}</button>
+        <p class="small muted" style="margin-bottom:0">Sin contraseña: cada persona escribe su nombre una vez y queda recordado en su navegador.</p></div>
+      <div class="card"><h3>Trabajo en equipo</h3>
+        <p class="small" style="margin:6px 0 10px">${opts.archivo?`Archivo compartido: <b>${esc(opts.archivo)}</b>`:'<span class="muted">Todavía no hay un archivo de datos vinculado: los datos están solo en este navegador.</span>'}${g?`<br>Último guardado: <b>${esc(g.por)}</b> el ${KS.fh(g.ts)}`:''}</p>
+        <div class="toolbar" style="margin:0"><button class="btn p" id="ksG">${KS.ic('save')} Guardar</button><button class="btn" id="ksU">${KS.ic('refresh')} Actualizar</button></div>
+        <p class="small muted" style="margin-bottom:0"><b>Guardar</b> suma tus cambios al archivo compartido sin borrar los de otros. <b>Actualizar</b> trae lo que cargaron los demás.</p></div></div>
+     <div class="card"><div class="toolbar"><h3 style="margin:0">Registro de actividad <span class="muted" style="font-weight:400">· ${filt.length} de ${B.length}</span></h3><div class="sp"></div>
+       <select id="ksFu"><option value="">Todos los usuarios</option>${users.map(x=>`<option ${x===F.u?'selected':''}>${esc(x)}</option>`).join('')}</select>
+       <select id="ksFs"><option value="">Todas las secciones</option>${secs.map(x=>`<option ${x===F.s?'selected':''}>${esc(x)}</option>`).join('')}</select>
+       <input type="date" id="ksFd" value="${esc(F.d)}" title="Desde"><input type="date" id="ksFh" value="${esc(F.h)}" title="Hasta">
+       <input type="search" id="ksFq" placeholder="Buscar…" value="${esc(F.q)}" style="max-width:160px">
+       <button class="btn" id="ksX">${KS.ic('xls')} Excel</button></div>
+       ${filt.length?`<div class="tw"><table><thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Acción</th><th>Sección</th><th>Detalle</th></tr></thead><tbody>
+       ${filt.slice(0,400).map(e=>`<tr><td style="white-space:nowrap">${KS.fh(e.ts)}</td><td><b>${esc(e.por)}</b></td><td>${AC[e.accion]?`<span class="tag ${AC[e.accion][1]}">${AC[e.accion][0]}</span>`:esc(e.accion)}</td><td>${esc(e.sec)}</td><td>${esc(e.txt)}${e.veces>1?` <span class="muted">(×${e.veces})</span>`:''}${e.app&&e.app!==KS.cfg.appName?` <span class="muted">· ${esc(e.app)}</span>`:''}</td></tr>`).join('')}</tbody></table></div>${filt.length>400?`<p class="small muted">Se muestran los 400 más recientes. Exportá a Excel para ver todo.</p>`:''}`
+       :`<div class="empty">${B.length?'No hay movimientos con esos filtros.':'Todavía no hay movimientos registrados. Cada alta, cambio o baja que hagas va a aparecer acá con tu nombre.'}</div>`}
+       <p class="small muted" style="margin-bottom:0">Se guardan los últimos ${KS.MAXLOG.toLocaleString('es-AR')} movimientos dentro del mismo archivo de datos. El registro viaja con los datos y se combina al guardar.</p></div>
+     ${users.length?`<div class="card" style="margin-top:14px"><h3>Usuarios</h3><div class="tw"><table><thead><tr><th>Usuario</th><th class="n">Movimientos</th><th>Primera actividad</th><th>Última actividad</th></tr></thead><tbody>
+       ${users.map(x=>`<tr><td><b>${esc(x)}</b>${x===nom?' <span class="tag ok">vos</span>':''}</td><td class="n">${st[x].n.toLocaleString('es-AR')}</td><td>${KS.fh(st[x].pri)}</td><td>${KS.fh(st[x].ult)}</td></tr>`).join('')}</tbody></table></div></div>`:''}`;
+    const re=()=>KS.vista(el,opts);
+    $('#ksCh').onclick=()=>KS.pedirUsuario(re);
+    $('#ksG').onclick=()=>opts.guardar&&opts.guardar();$('#ksU').onclick=()=>opts.actualizar&&opts.actualizar();
+    $('#ksFu').onchange=e=>{F.u=e.target.value;re()};$('#ksFs').onchange=e=>{F.s=e.target.value;re()};
+    $('#ksFd').onchange=e=>{F.d=e.target.value;re()};$('#ksFh').onchange=e=>{F.h=e.target.value;re()};
+    $('#ksFq').oninput=e=>{F.q=e.target.value;clearTimeout(KS._qt);KS._qt=setTimeout(()=>{re();const i=$('#ksFq');i.focus();i.setSelectionRange(i.value.length,i.value.length)},350)};
+    $('#ksX').onclick=()=>KS.excel(filt)},
+  excel(rows){const data=[['Fecha','Hora','Usuario','App','Acción','Sección','Detalle','Repeticiones'],...rows.map(e=>{const d=new Date(e.ts);return[d.toLocaleDateString('es-AR'),d.toLocaleTimeString('es-AR',{hour12:false}),e.por,e.app||'',e.accion,e.sec,e.txt,e.veces||1]})];
+    if(!window.XLSX){toast('No se pudo generar el Excel');return}
+    const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(data);ws['!cols']=[{wch:11},{wch:9},{wch:22},{wch:20},{wch:9},{wch:24},{wch:80},{wch:6}];XLSX.utils.book_append_sheet(wb,ws,'Actividad');
+    XLSX.writeFile(wb,'Registro_actividad_'+(KS.cfg.appName||'app').replace(/[^A-Za-z0-9]+/g,'_')+'_'+hoy()+'.xlsx')},
+  /* movimientos de ejemplo para la demo */
+  demoLog(D,personas){const hoyT=Date.now();const U=['Laura Gómez','Martín Ruiz','Sofía Paz'];const ps=(personas||[]).slice(0,6).map(p=>p.nombre);const k0=Object.keys(D).find(k=>!['personas','empresa','config','meta'].includes(k)&&!KS.ign(k)&&Array.isArray(D[k])&&D[k].length>5)||Object.keys(D).find(k=>!['personas','empresa','config','meta'].includes(k)&&!KS.ign(k)&&D[k]&&typeof D[k]==='object');const sec=KS.cfg.demoSec||(k0?KS.seccion(k0):'Personal');
+    const L=[['sistema','Guardó en el archivo compartido','Archivo',0,40],['alta',(ps[0]||'Registro')+' · '+fmtF(hoy()),sec,0,95],['cambio',ps[1]||'Registro',sec,1,180],['alta',ps[2]||'Registro',sec,2,300],
+      ['sistema','Actualizó: trajo 3 cambios de Laura Gómez','Archivo',1,420],['baja',ps[3]||'Registro',sec,0,1500],['cambio',ps[4]||'Datos de la empresa','Personal',2,2900],['sistema','Se identificó en este equipo','Usuarios',2,3000]];
+    D.bitacora=L.map(([accion,txt,s,u,min])=>({id:uid('b'),ts:new Date(hoyT-min*60000).toISOString(),por:U[u],app:KS.cfg.appName,accion,sec:s,txt,n:1}));D.usuarios=U.slice()}
+};
+window.addEventListener('beforeunload',()=>{try{KS.cfg&&KS.flush()}catch(e){}});
+
 'use strict';
 /* =====================================================================
    Kit RRHH Pymes · FMA Gestión Humana — núcleo común
    Datos 100% locales: navegador + archivo .json vinculado. Sin servidores.
    ===================================================================== */
-const KIT_VER='1.0';
+const KIT_VER='1.0.2';
 const $=s=>document.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -382,6 +572,7 @@ const IC={
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  plane:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+ refresh:'<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/>',
  clip:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
  layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
@@ -480,17 +671,17 @@ function applyTheme(){
 }
 
 /* ---------- shell ---------- */
-function allTabs(){const t=[...APP.tabs];if(APP.personal!==false)t.push(['personal','Personal','users']);t.push(['config','Configuración','gear']);return t}
+function allTabs(){const t=[...APP.tabs];if(APP.personal!==false)t.push(['personal','Personal','users']);t.push(['actividad','Actividad','clock']);t.push(['config','Configuración','gear']);return t}
 function buildShell(){
   document.title=APP.name+' · Kit RRHH';
   document.body.innerHTML=`<aside><div class="brand" id="brand"></div><nav id="tabs"></nav><div class="side-foot"><div class="stripe"></div><b>${esc(APP.name)}</b><br><span id="sideInfo"></span><br><a href="${esc(window.KIT_MANUAL_BASE||'Instructivos/')}Instructivo_${esc(APP.file||APP.id)}.pdf" target="_blank" rel="noopener" class="manual-link">📘 Instructivo de uso (PDF)</a><br><span style="opacity:.7">Kit RRHH Pymes · FMA Gestión Humana</span></div></aside>
-  <div class="mainwrap"><div class="topbar"><h1 id="pgTitle"></h1><div class="sp"></div><div id="demoSlot"></div><span class="status" id="saveStatus">—</span>
-  <button class="btn p" id="btnFile" title="Guardar en el archivo de datos">${ico('save')}Guardar</button></div><main id="view"></main></div>
+  <div class="mainwrap"><div class="topbar"><h1 id="pgTitle"></h1><div class="sp"></div><div id="demoSlot"></div><button class="kschip" id="userChip"></button><span class="status" id="saveStatus">—</span>
+  <button class="btn" id="btnUpd" title="Traer los cambios que guardaron otras personas en el archivo compartido">${ico('refresh')}Actualizar</button><button class="btn p" id="btnFile" title="Guardar en el archivo de datos (suma tus cambios sin borrar los de otros)">${ico('save')}Guardar</button></div><main id="view"></main></div>
   <div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div><div class="toast" id="toast"></div>
   <datalist id="dlArea"></datalist><datalist id="dlPuesto"></datalist><datalist id="dlSuc"></datalist>`;
   $('#modalBg').addEventListener('mousedown',e=>{if(e.target.id==='modalBg'&&!$('#modal').dataset.lock)closeModal()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').dataset.lock)closeModal()});
-  $('#btnFile').onclick=btnSave;
+  $('#btnFile').onclick=btnSave;$('#btnUpd').onclick=()=>btnActualizar();$('#userChip').onclick=()=>KS.pedirUsuario(()=>render());KS.css();
 }
 function render(){
   applyTheme();reindexP();
@@ -498,19 +689,19 @@ function render(){
   $('#brand').innerHTML=(e.logo?`<img src="${e.logo}" alt="">`:`<div class="bico">${ico(APP.icon)}</div>`)+`<div class="t"><b>${esc(APP.name)}</b>${esc(e.nombre||APP.subtitle||'')}</div>`;
   const badges=(APP.badges&&APP.badges())||{};
   const tabs=allTabs();
-  $('#tabs').innerHTML=tabs.map(([id,l,ic],i)=>`${id==='personal'||(id==='config'&&APP.personal===false)?'<div class="sep"></div>':''}<button class="${TAB===id?'on':''}" data-tab="${id}">${ico(ic)}<span>${l}</span>${badges[id]?`<span class="n">${badges[id]}</span>`:''}</button>`).join('');
+  $('#tabs').innerHTML=tabs.map(([id,l,ic],i)=>`${id==='personal'||(id==='actividad'&&APP.personal===false)?'<div class="sep"></div>':''}<button class="${TAB===id?'on':''}" data-tab="${id}">${ico(ic)}<span>${l}</span>${badges[id]?`<span class="n">${badges[id]}</span>`:''}</button>`).join('');
   $$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
   const t=tabs.find(x=>x[0]===TAB)||tabs[0];TAB=t[0];
   $('#pgTitle').innerHTML=ico(t[2])+esc(t[1]);
   $('#sideInfo').textContent=`${activos().length} personas activas`;
-  $('#demoSlot').innerHTML=DB.meta.demo?`<div class="demobar"><span class="pill">DEMO</span>Datos ficticios de ejemplo<button class="btn s acc" id="bOwn">${ico('arrowr')}Usar con mi empresa</button></div>`:'';
+  $('#demoSlot').innerHTML=DB.meta.demo?`<div class="demobar" title="Datos ficticios de ejemplo"><span class="pill">DEMO</span><button class="btn s acc" id="bOwn">${ico('arrowr')}Usar con mi empresa</button></div>`:'';
   if($('#bOwn'))$('#bOwn').onclick=startOwn;
   fillDatalists();
   const v=$('#view');
   if(render._last!==TAB){v.style.animation='none';void v.offsetWidth;v.style.animation='';render._last=TAB}
-  const fn=TAB==='personal'?vPersonal:TAB==='config'?vConfig:APP.views[TAB];
+  const fn=TAB==='personal'?vPersonal:TAB==='config'?vConfig:TAB==='actividad'?vActividad:APP.views[TAB];
   try{fn()}catch(err){console.error(err);v.innerHTML=`<div class="alert bad">${ico('alert')}<span>Error al mostrar esta sección: ${esc(err.message)}</span></div>`}
-  setStatus();
+  setStatus();KS.renderChip();
   if(_refocus){const i=$(_refocus);if(i){i.focus();if(i.setSelectionRange&&i.type!=='date'&&i.type!=='number')i.setSelectionRange(i.value.length,i.value.length)}_refocus=null}
 }
 function go(tab){TAB=tab;render();window.scrollTo(0,0)}
@@ -527,18 +718,19 @@ function closeModal(){$('#modalBg').classList.remove('on');$('#modal').dataset.l
 
 /* ---------- persistencia ---------- */
 function newMeta(demo){return{app:APP.id,appName:APP.name,version:APP.version||1,kit:KIT_VER,demo:!!demo,savedAt:''}}
-function makeDemo(){const d=APP.demo();d.meta=newMeta(true);d.empresa=d.empresa||{...DEMO_EMPRESA};d.personas=d.personas||[];return d}
+function makeDemo(){const d=APP.demo();d.meta=newMeta(true);d.empresa=d.empresa||{...DEMO_EMPRESA};d.personas=d.personas||[];KS.demoLog(d,d.personas);return d}
 function makeEmpty(empresa,personas){const d=APP.empty();d.meta=newMeta(false);d.empresa=empresa;d.personas=personas||[];return d}
 function normalizeDB(){DB.meta=DB.meta||newMeta(false);DB.empresa=DB.empresa||{...DEMO_EMPRESA};DB.personas=DB.personas||[];for(const p of DB.personas){p.id=p.id||uid('p');if(p.activo===undefined)p.activo=true}if(APP.migrate)APP.migrate(DB)}
-function load(){kitMigrar(LSK(),'fmakit_'+APP.id);kitMigrar(PSK(),'fmakit_personal');let fresh=false;try{const s=localStorage.getItem(LSK());if(s)DB=JSON.parse(s)}catch(e){}if(!DB){DB=makeDemo();fresh=true}normalizeDB();reindexP();return fresh}
+function load(){kitMigrar(LSK(),'fmakit_'+APP.id);kitMigrar(PSK(),'fmakit_personal');let fresh=false;try{const s=localStorage.getItem(LSK());if(s)DB=JSON.parse(s)}catch(e){}if(!DB){DB=makeDemo();fresh=true}normalizeDB();reindexP();KS.init();return fresh}
 function save(msg){
   DB.meta.savedAt=new Date().toISOString();
   try{localStorage.setItem(LSK(),JSON.stringify(DB));if(!DB.meta.demo&&DB.personas.length)localStorage.setItem(PSK(),JSON.stringify({empresa:DB.empresa,personas:DB.personas,savedAt:DB.meta.savedAt,app:APP.name}))}catch(e){alert('No se pudo guardar en el navegador: '+e.message)}
-  dirtyFile=true;scheduleFile();setStatus();if(msg)toast(msg);
+  dirtyFile=true;KS.touch();scheduleFile();setStatus();if(msg)toast(msg);
   if(!DB.meta.demo&&!fileHandle){_sinArchivo++;if(_sinArchivo===8||_sinArchivo%40===0)setTimeout(recordarArchivo,900)}
 }
 let _sinArchivo=0;
 async function recordarArchivo(forzar){
+  if(!forzar&&KS.ocupado()){setTimeout(()=>recordarArchivo(),15000);return}
   if(DB.meta.demo||fileHandle||$('#modalBg').classList.contains('on'))return;if(await idbGet(FHK()))return;
   const ss=(()=>{try{return +sessionStorage.getItem(KK('recArch'))||0}catch(e){return 0}})();if(!forzar&&Date.now()-ss<20*60000)return;try{sessionStorage.setItem(KK('recArch'),Date.now())}catch(e){}
   const ok=!!window.showSaveFilePicker;
@@ -546,10 +738,46 @@ async function recordarArchivo(forzar){
   $('#raL').onclick=closeModal;$('#raC').onclick=()=>{closeModal();backup()};if(ok)$('#raF').onclick=()=>{closeModal();linkNewFile()};
 }
 let _ft;function scheduleFile(){if(!fileHandle)return;clearTimeout(_ft);_ft=setTimeout(writeFile,1000)}
-async function writeFile(){if(!fileHandle)return;try{if((await fileHandle.queryPermission({mode:'readwrite'}))!=='granted'){setStatus();return}const w=await fileHandle.createWritable();await w.write(JSON.stringify(DB,null,1));await w.close();dirtyFile=false;setStatus()}catch(e){console.warn(e);setStatus('Error al guardar archivo')}}
+/* Guardar en el archivo compartido: primero lee lo que hay, suma los cambios de otros y recién ahí escribe */
+let _escribiendo=false;
+async function leerArchivo(h){try{const f=await h.getFile();KS.lastMod=f.lastModified;if(!f.size)return null;const d=JSON.parse(await f.text());return d&&Array.isArray(d.personas)&&(!d.meta||!d.meta.app||d.meta.app===APP.id)?d:null}catch(e){return null}}
+async function writeFile(nuevo){if(!fileHandle)return 0;if(_escribiendo){clearTimeout(_ft);_ft=setTimeout(writeFile,800);return 0}_escribiendo=true;let n=0;
+  try{if((await fileHandle.queryPermission({mode:'readwrite'}))!=='granted'){setStatus();return 0}
+    KS.flush();
+    if(!nuevo){const R=await leerArchivo(fileHandle);
+      if(R&&R._sync&&R._sync.saveId&&R._sync.saveId!==(DB._sync||{}).saveId){
+        if(KS.ocupado()){clearTimeout(_ft);_ft=setTimeout(writeFile,3000);return 0}
+        n=KS.integrar(R);if(n){KS.log('sistema','Al guardar se sumaron '+n+' cambio(s) de '+((R._sync.guardado||{}).por||'otro usuario'),'Archivo');render()}}}
+    KS.sellarGuardado();KS.init();
+    const w=await fileHandle.createWritable();await w.write(JSON.stringify(DB,null,1));await w.close();
+    try{KS.lastMod=(await fileHandle.getFile()).lastModified}catch(e){}
+    try{localStorage.setItem(LSK(),JSON.stringify(DB))}catch(e){}
+    dirtyFile=false;setStatus();return n}
+  catch(e){console.warn(e);setStatus('Error al guardar archivo');return 0}
+  finally{_escribiendo=false}}
+/* Actualizar: trae lo que guardaron otras personas, sin perder lo propio */
+async function btnActualizar(silencioso){
+  if(DB.meta.demo){if(!silencioso)toast('En modo demo no hay archivo compartido. Tocá “Usar con mi empresa”.');return}
+  let h=fileHandle||await idbGet(FHK());
+  if(!h){if(silencioso)return;if(!window.showOpenFilePicker){actualizarManual();return}
+    modal('Actualizar desde el archivo compartido','<p style="margin-top:0">Todavía no vinculaste el archivo de datos en esta computadora. Abrilo una vez (por ejemplo, el que está en la carpeta compartida de la empresa) y desde ahí <b>Guardar</b> y <b>Actualizar</b> funcionan solos.</p>',`<button class="btn" data-close>Cancelar</button><button class="btn p" id="auO">${ico('folder')} Abrir archivo de datos…</button>`,'sm');$('#auO').onclick=()=>{closeModal();openFile()};return}
+  try{const perm=await h.queryPermission({mode:'readwrite'});
+    if(perm!=='granted'){if(silencioso)return;if((await h.requestPermission({mode:'readwrite'}))!=='granted')return}
+    if(!fileHandle){fileHandle=h}
+    if(silencioso){const f=await h.getFile();if(f.lastModified===KS.lastMod)return;if(KS.ocupado())return}
+    const R=await leerArchivo(h);if(!R){if(!silencioso)toast('El archivo está vacío o no es de esta app');return}
+    const g=(R._sync||{}).guardado;const n=KS.integrar(R);
+    if(n){KS.log('sistema','Actualizó: trajo '+n+' cambio(s)'+(g?' de '+g.por:''),'Archivo');try{localStorage.setItem(LSK(),JSON.stringify(DB))}catch(e){}render();toast('Actualizado: '+n+' cambio(s) nuevos'+(g?' · último guardado: '+g.por+' '+KS.fh(g.ts):''))}
+    else if(!silencioso)toast('Ya estás al día'+(g?' · último guardado: '+g.por+' '+KS.fh(g.ts):''));
+    if(KS.pend)dirtyFile=true;if(dirtyFile)scheduleFile();setStatus()}
+  catch(e){if(!silencioso)alert('No se pudo leer el archivo: '+e.message)}}
+/* sin acceso a archivos (Firefox/Safari): elegir el archivo a mano y combinarlo */
+function actualizarManual(){const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=async()=>{try{const R=JSON.parse(await i.files[0].text());validarArchivo(R);const n=KS.integrar(R);KS.log('sistema','Actualizó desde '+i.files[0].name+': '+n+' cambio(s)','Archivo');save();render();toast(n?'Se sumaron '+n+' cambio(s) de '+i.files[0].name:'No había cambios nuevos')}catch(e){alert(e.message==='otraapp'?'Ese archivo es de otra app del kit.':e.message)}};i.click()}
+setInterval(()=>{if(fileHandle&&!document.hidden&&DB&&!DB.meta.demo)btnActualizar(true)},60000);
+window.addEventListener('focus',()=>{if(fileHandle&&DB&&!DB.meta.demo)setTimeout(()=>btnActualizar(true),400)});
 function setStatus(err){const el=$('#saveStatus');if(!el)return;if(err){el.textContent=err;el.className='status warn';return}
-  if(DB.meta.demo){el.textContent='Modo demo · no se guarda en archivo';el.className='status warn';return}
-  if(fileHandle){el.textContent=dirtyFile?'Guardando…':'Archivo: '+fileHandle.name+' ✓';el.className='status'+(dirtyFile?' warn':'')}
+  if(DB.meta.demo){el.textContent='No se guarda en archivo';el.className='status warn';return}
+  if(fileHandle){el.textContent=dirtyFile?'Guardando…':'Archivo: '+fileHandle.name+' ✓';el.className='status'+(dirtyFile?' warn':'');const g=(DB._sync||{}).guardado;el.title=g?'Último guardado: '+g.por+' · '+KS.fh(g.ts):''}
   else{el.textContent='Solo en este navegador';el.className='status warn'}}
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('fmakit',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function idbSet(k,v){try{const d=await idb();d.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}
@@ -559,7 +787,7 @@ const fileName=()=>(APP.file||APP.id)+'_'+nrm(DB.empresa?.nombre||'empresa').rep
 async function linkNewFile(){
   if(DB.meta.demo)return alert('Estás en modo demo. Primero tocá “Usar con mi empresa” para empezar con tus datos.');
   if(!window.showSaveFilePicker)return alert('Este navegador no permite vincular archivos. Usá Chrome o Edge, o descargá copias con “Descargar copia”.');
-  try{fileHandle=await showSaveFilePicker({suggestedName:fileName(),types:FTYPES()});await idbSet(FHK(),fileHandle);dirtyFile=true;await writeFile();toast('Archivo vinculado: '+fileHandle.name);render()}catch(e){if(e.name!=='AbortError')alert(e.message)}
+  try{fileHandle=await showSaveFilePicker({suggestedName:fileName(),types:FTYPES()});await idbSet(FHK(),fileHandle);dirtyFile=true;KS.log('sistema','Creó el archivo de datos '+fileHandle.name,'Archivo');await writeFile(true);toast('Archivo vinculado: '+fileHandle.name);render()}catch(e){if(e.name!=='AbortError')alert(e.message)}
 }
 function validarArchivo(d){if(!d||!Array.isArray(d.personas))throw new Error('El archivo no tiene el formato del kit');if(d.meta&&d.meta.app&&d.meta.app!==APP.id){const e=new Error('otraapp');e.data=d;throw e}}
 async function openFile(){
@@ -567,7 +795,11 @@ async function openFile(){
   try{const[h]=await showOpenFilePicker({types:FTYPES()});const d=JSON.parse(await (await h.getFile()).text());
     try{validarArchivo(d)}catch(err){if(err.message==='otraapp'){return ofrecerPersonalDe(err.data)}throw err}
     if((await h.requestPermission({mode:'readwrite'}))!=='granted')throw new Error('Sin permiso de escritura');
-    DB=d;normalizeDB();fileHandle=h;await idbSet(FHK(),h);localStorage.setItem(LSK(),JSON.stringify(DB));dirtyFile=false;closeModal();toast('Datos cargados de '+h.name);render();
+    const usar=async comb=>{if(comb){fileHandle=h;const n=KS.integrar(d);KS.log('sistema','Abrió '+h.name+' y lo combinó con los datos de este navegador ('+n+' cambio(s))','Archivo');await idbSet(FHK(),h);dirtyFile=true;await writeFile();closeModal();toast('Datos combinados con '+h.name);render();return}
+      DB=d;normalizeDB();reindexP();KS.init();fileHandle=h;await idbSet(FHK(),h);KS.log('sistema','Abrió el archivo de datos '+h.name,'Archivo');localStorage.setItem(LSK(),JSON.stringify(DB));dirtyFile=false;closeModal();toast('Datos cargados de '+h.name);render()};
+    if(DB.meta.demo||!(DB.personas.length||(DB.bitacora||[]).some(e=>e.accion!=='sistema')))return usar(false);
+    modal('¿Qué hacemos con los datos de este navegador?',`<p style="margin-top:0">Este navegador ya tiene datos cargados${DB.empresa?.nombre?' de <b>'+esc(DB.empresa.nombre)+'</b>':''}. El archivo <b>${esc(h.name)}</b> es${d.empresa?.nombre?' de <b>'+esc(d.empresa.nombre)+'</b>':''}.</p><p><b>Combinar</b>: junta los dos registro por registro (gana el cambio más nuevo). Usalo si es la misma empresa.<br><b>Usar solo el archivo</b>: reemplaza lo de este navegador por lo del archivo.</p>`,`<button class="btn" data-close>Cancelar</button><button class="btn" id="ofR">Usar solo el archivo</button><button class="btn p" id="ofC">Combinar</button>`,'sm');
+    $('#ofR').onclick=()=>usar(false);$('#ofC').onclick=()=>usar(true);
   }catch(e){if(e.name!=='AbortError')alert(e.message)}
 }
 function ofrecerPersonalDe(d){
@@ -579,14 +811,17 @@ async function reconnect(h){
   try{if((await h.requestPermission({mode:'readwrite'}))!=='granted')return;
     const txt=await (await h.getFile()).text();let d=null;try{d=JSON.parse(txt)}catch(e){}
     fileHandle=h;
-    if(d&&d.personas&&(DB.meta.demo||!DB.meta.savedAt||(d.meta?.savedAt||'')>=DB.meta.savedAt)){DB=d;normalizeDB();localStorage.setItem(LSK(),JSON.stringify(DB));dirtyFile=false;toast('Datos actualizados desde '+h.name)}
-    else{dirtyFile=true;await writeFile();toast('Este navegador tenía cambios más nuevos: se guardaron en '+h.name)}
+    if(d&&d.personas&&(DB.meta.demo||!DB.meta.savedAt)){DB=d;normalizeDB();reindexP();KS.init();localStorage.setItem(LSK(),JSON.stringify(DB));dirtyFile=false;toast('Datos actualizados desde '+h.name)}
+    else if(d&&d.personas){const n=KS.integrar(d);if(n)KS.log('sistema','Al reconectar se trajeron '+n+' cambio(s) de '+(((d._sync||{}).guardado||{}).por||'otro usuario'),'Archivo');dirtyFile=true;await writeFile();if(n)toast('Se sumaron '+n+' cambio(s) de '+h.name)}
+    else{dirtyFile=true;await writeFile(true)}
     render();
   }catch(e){alert(e.message)}
 }
 async function btnSave(){
   if(DB.meta.demo){toast('En modo demo no se guarda en archivo. Tocá “Usar con mi empresa”.');return}
-  if(fileHandle){if((await fileHandle.queryPermission({mode:'readwrite'}))!=='granted'){await reconnect(fileHandle);return}dirtyFile=true;await writeFile();toast('Guardado en '+fileHandle.name);return}
+  if(!KS.nombre())return KS.conUsuario(btnSave);
+  if(fileHandle){if((await fileHandle.queryPermission({mode:'readwrite'}))!=='granted'){await reconnect(fileHandle);return}dirtyFile=true;const n=await writeFile();toast('Guardado en '+fileHandle.name+(n?' · se sumaron '+n+' cambio(s) de otros usuarios':''));return}
+  if(!window.showSaveFilePicker){KS.flush();KS.sellarGuardado();KS.log('sistema','Descargó el archivo de datos para reemplazar el compartido','Archivo');download(fileName(),JSON.stringify(DB,null,1),'application/json');toast('Se descargó '+fileName()+': reemplazá con él el archivo de la carpeta compartida');return}
   const h=await idbGet(FHK());if(h){await reconnect(h);return}
   go('config');toast('Creá o vinculá un archivo de datos para guardar fuera del navegador');
 }
@@ -613,7 +848,8 @@ function startOwn(desdeBienvenida){
   modal('Empezar con mi empresa',`
    <p class="small muted" style="margin-top:0">Se borran los datos de ejemplo y la app queda lista para tu empresa. Todo se puede cambiar después en <b>Configuración</b>.</p>
    <div class="fgrid"><label>Nombre de la empresa<input type="text" id="oN" value="${esc(e.nombre)}" placeholder="Ej.: Metalúrgica San José S.R.L."></label>
-   <label>CUIT (opcional)<input type="text" id="oC" value="${esc(e.cuit||'')}"></label></div>
+   <label>CUIT (opcional)<input type="text" id="oC" value="${esc(e.cuit||'')}"></label>
+   <label>Tu nombre <span class="muted" style="font-weight:400">(para el registro de actividad)</span><input type="text" id="oU" value="${esc(KS.nombre())}" placeholder="Ej.: Laura Gómez" maxlength="60"></label></div>
    <div class="fgrid"><label>Color principal<input type="color" id="oP" value="${esc(e.color)}"></label><label>Color de acento<input type="color" id="oA" value="${esc(e.color2)}"></label>
    <label>Logo (opcional)<input type="file" id="oL" accept="image/*"></label></div>
    <div class="sect">Personal</div>
@@ -631,16 +867,16 @@ function startOwn(desdeBienvenida){
     const src=($$('input[name=oS]').find(i=>i.checked)||{}).value;
     if(DB.meta.demo&&!desdeBienvenida&&!confirm('Se van a borrar los datos de ejemplo. ¿Seguir?'))return;
     const keepP=DB.meta.demo?[]:DB.personas;
-    DB=makeEmpty(emp,src==='shared'?JSON.parse(JSON.stringify(sh.personas)):keepP);normalizeDB();fileHandle=null;save('¡Listo! La app quedó configurada para '+emp.nombre);closeModal();
+    const un=$('#oU').value.trim();DB=makeEmpty(emp,src==='shared'?JSON.parse(JSON.stringify(sh.personas)):keepP);normalizeDB();reindexP();KS.init();fileHandle=null;if(un.length>1&&un!==KS.nombre())KS.setUsuario(un);KS.log('sistema','Empezó a usar la app con los datos de '+emp.nombre,'Configuración');save('¡Listo! La app quedó configurada para '+emp.nombre);closeModal();
     TAB=APP.personal===false?APP.tabs[0][0]:'personal';render();
     if(src==='xls')setTimeout(()=>pickPersonalFile(),250);
     if(src==='json')setTimeout(()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=async()=>{try{const d=JSON.parse(await i.files[0].text());importarPersonasLista(d.personas||[],d.empresa)}catch(err){alert(err.message)}};i.click()},250);
     if(APP.onStartOwn)APP.onStartOwn();
   };
 }
-function cargarDemo(){if(!confirm('Esto reemplaza TODOS los datos actuales por la demo de ejemplo. ¿Seguir?'))return;DB=makeDemo();normalizeDB();fileHandle=null;save('Demo cargada');go(APP.tabs[0][0])}
+function cargarDemo(){if(!confirm('Esto reemplaza TODOS los datos actuales por la demo de ejemplo. ¿Seguir?'))return;DB=makeDemo();normalizeDB();reindexP();KS.init();fileHandle=null;save('Demo cargada');go(APP.tabs[0][0])}
 async function importCopia(f){if(!f)return;try{const d=JSON.parse(await f.text());try{validarArchivo(d)}catch(err){if(err.message==='otraapp'){closeModal();return ofrecerPersonalDe(err.data)}throw err}
-  if(!confirm('Esto reemplaza todos los datos actuales por los de la copia. ¿Seguir?'))return;DB=d;normalizeDB();closeModal();save('Copia importada');render()}catch(err){alert(err.message)}}
+  if(!confirm('Esto reemplaza todos los datos actuales por los de la copia. ¿Seguir?'))return;DB=d;normalizeDB();reindexP();KS.init();KS.log('sistema','Restauró una copia de seguridad ('+f.name+')','Archivo');closeModal();save('Copia importada');render()}catch(err){alert(err.message)}}
 function imgToData(file,max){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/png'))};im.src=r.result};r.readAsDataURL(file)})}
 
 /* ---------- Excel ---------- */
@@ -884,7 +1120,7 @@ function vConfig(){
     <p class="small">Estado: <b>${DB.meta.demo?'demo':fileHandle?'vinculado a '+esc(fileHandle.name):'solo en este navegador'}</b>${DB.meta.savedAt?` · última modificación ${new Date(DB.meta.savedAt).toLocaleString('es-AR')}`:''}</p>
     <div class="toolbar"><button class="btn p" id="dNew">${ico('save')} Crear archivo de datos…</button><button class="btn" id="dOpen">${ico('folder')} Abrir archivo de datos…</button></div>
     <div class="toolbar"><button class="btn" id="dDl">${ico('download')} Descargar copia (.json)</button><button class="btn" id="dUp">${ico('upload')} Importar copia (.json)</button><input type="file" id="fImp" accept=".json" style="display:none"></div>
-    <div class="help"><b>Recomendado:</b> creá el archivo de datos en una carpeta de red, OneDrive o Google Drive. Desde ahí cada cambio se guarda solo. En otra PC, abrí esta app y elegí “Abrir archivo de datos…”.<br><b>Ojo:</b> si dos personas editan a la vez, gana el último que guarda. Funciona en Chrome o Edge.</div>
+    <div class="help"><b>Recomendado:</b> creá el archivo de datos en una carpeta de red, OneDrive o Google Drive. Desde ahí cada cambio se guarda solo. En otra PC, abrí esta app y elegí “Abrir archivo de datos…”.<br><b>En equipo:</b> varias personas pueden usar el mismo archivo. <b>Guardar</b> suma tus cambios sin borrar los de otros; si dos cambian el mismo registro, queda el más reciente. Funciona en Chrome o Edge.</div>
    </div>
   </div>
   ${cx?`<div class="card"><h3>${ico('gear')} ${esc(cx.title||'Parámetros de la app')}</h3><div id="cxBody">${cx.html()}</div></div>`:''}
@@ -909,11 +1145,15 @@ function vConfig(){
   if(cx&&cx.bind)cx.bind();
 }
 
+/* =================== actividad =================== */
+function vActividad(){KS.flush();$('#view').innerHTML='<div id="ksV"></div>';KS.vista($('#ksV'),{archivo:fileHandle?fileHandle.name:'',guardar:btnSave,actualizar:()=>btnActualizar()})}
+
 /* =================== arranque =================== */
 const FMA={start(app){
   APP=app;TAB=app.tabs[0][0];
+  KS.cfg={getDB:()=>DB,setDB:d=>{DB=d;normalizeDB();reindexP()},persist:()=>{try{localStorage.setItem(LSK(),JSON.stringify(DB))}catch(e){}},appName:app.name,persona:id=>PX[id]?PX[id].nombre:null,secciones:app.secciones};
   buildShell();const fresh=load();render();
-  if(fresh)welcome();else if(!DB.meta.demo)setTimeout(async()=>{if(!fileHandle&&!(await idbGet(FHK())))recordarArchivo()},2500);
+  if(fresh)welcome();else if(!DB.meta.demo){if(!KS.nombre())setTimeout(()=>{if(!KS.ocupado())KS.pedirUsuario(()=>render())},900);setTimeout(async()=>{if(!fileHandle&&!(await idbGet(FHK())))recordarArchivo()},2500)}
   (async()=>{let h=await idbGet(FHK());if(!h){h=await idbGet('fh_'+APP.id);if(h)await idbSet(FHK(),h)}if(h&&!DB.meta.demo){try{if((await h.queryPermission({mode:'readwrite'}))==='granted')await reconnect(h);else{const el=$('#saveStatus');el.textContent='Tocá “Guardar” para reconectar '+h.name;el.className='status warn'}}catch(e){}}})();
 }};
 
